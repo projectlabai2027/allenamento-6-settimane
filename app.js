@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "6.0";
+  const VERSION = "6.1";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -211,6 +211,7 @@
   }
   function startTimer(secs, label, onEnd, kind) {
     kind = kind || "hold";
+    $rest.classList.remove("on"); $rest.innerHTML = "";   // ricostruisce la barra con i pulsanti giusti per questo tipo di timer
     timer = { end: Date.now() + secs * 1000, total: secs, label, onEnd, kind, f: {} };
     const m = pick(kind === "rest" ? "rest" : kind === "mob" ? "mob" : "start");
     timer.msg = m; say(m);
@@ -233,7 +234,10 @@
     }
     if (!$rest.classList.contains("on")) {
       $rest.classList.add("on");
-      $rest.innerHTML = `<div class="rl"><b id="rl"></b><span id="rt"></span><em id="rm"></em></div><div class="rb"><button data-a="p15">+15s</button><button data-a="skip">Salta</button></div>`;
+      $rest.innerHTML = `<div class="rl"><b id="rl"></b><span id="rt"></span><em id="rm"></em></div>` +
+        (t.kind === "rest"
+          ? `<div class="rb"><button data-a="p15">+15s</button><button data-a="skip" class="pri">Salta</button></div>`
+          : `<div class="rb"><button data-a="p15">+15s</button><button data-a="cancel" aria-label="Annulla timer">✕</button><button data-a="done" class="pri">✓ Fatto</button></div>`);
     }
     $rest.querySelector("#rl").textContent = t.label;
     $rest.querySelector("#rt").textContent = mmss(left);
@@ -241,7 +245,9 @@
   }
   $rest.addEventListener("click", (ev) => {
     const a = ev.target.dataset.a; if (!a || !timer) return;
-    if (a === "p15") timer.end += 15000; else stopTimer();
+    if (a === "p15") timer.end += 15000;
+    else if (a === "done") { const cb = timer.onEnd; stopTimer(); toast(pick("end")); if (cb) cb(); }
+    else stopTimer();   // "skip" (recupero) e "cancel" (annulla): non segnano nulla
   });
 
   /* ---------- progressi e stime ---------- */
@@ -518,7 +524,9 @@
     function buildMob() {
       if (it.note) body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
       const tb = h(`<button class="btn">${IC.play} Avvia timer ${mmss(it.secs)}</button>`);
-      tb.onclick = () => startTimer(it.secs, it.label, () => {}, "mob");
+      tb.onclick = () => startTimer(it.secs, it.label, () => {
+        if (!L.done) { setDone(true, false); const b = body.querySelector(".acts .btn"); if (b) { b.innerHTML = "Segna come da fare"; b.classList.add("ghost"); } }
+      }, "mob");
       body.appendChild(tb);
       it.list.forEach((id, k) => {
         const e = EX[id];

@@ -212,3 +212,9 @@ svg.i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentCol
 .ex.done .tick svg{display:block;color:#fff}
 .ex.open:not(.done) .tick{transform:rotate(90deg)}
 .anim{max-height:54vh}
+
+#rest .rb{flex:none}
+#rest .rb button{padding:12px 13px}
+#rest button.pri,#rest button[data-a=skip],#rest button[data-a=done]{background:linear-gradient(135deg,var(--c1),var(--c2))}
+#rest button[data-a=cancel]{padding:12px 11px}
+@media (max-width:380px){#rest .rl em{max-width:130px}#rest span{font-size:30px}#rest .rb button{padding:11px 9px;font-size:14px}}
