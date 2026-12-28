@@ -17,7 +17,7 @@ const EX = {
   },
   seduta: {
     name: "Rotazione bacino da seduta", alt: "90/90 hip switch", frames: 3, secs: 40,
-    how: "Seduta a terra con le ginocchia piegate. Lascia cadere entrambe le ginocchia da un lato e poi dall'altro, ruotando il bacino e restando con il busto alto.",
+    how: "Siediti a terra con le ginocchia piegate. Lascia cadere entrambe le ginocchia da un lato e poi dall'altro, ruotando il bacino e restando con il busto alto.",
     tips: ["Mani d'appoggio dietro, schiena lunga", "Mantieni i piedi a contatto con il suolo"]
   },
   squat: {
@@ -32,7 +32,7 @@ const EX = {
   },
   crunch: {
     name: "Mini crunch supino", alt: "Abdominal curl-up", frames: 3, secs: 40,
-    how: "Sdraiata sulla schiena, ginocchia piegate e piedi a terra. Scivola con le mani lungo le cosce sollevando appena testa e spalle, poi rilascia lentamente.",
+    how: "Sdraiati sulla schiena con le ginocchia piegate e i piedi a terra. Scivola con le mani lungo le cosce sollevando appena testa e spalle, poi rilascia lentamente.",
     tips: ["Mento leggermente rientrato", "Lombare a contatto con il tappetino"]
   },
 
@@ -66,7 +66,7 @@ const EX = {
   /* ---------- ESERCIZI PRINCIPALI ---------- */
   bridge: {
     name: "Glute bridge", alt: "Ponte per i glutei", frames: 2,
-    how: "Sdraiata sulla schiena, ginocchia piegate e piedi a terra alla larghezza delle anche. Spingi sui talloni e solleva il bacino fino ad avere spalle, anche e ginocchia in linea. Stringi i glutei in alto e scendi con controllo.",
+    how: "Sdraiati sulla schiena con le ginocchia piegate e i piedi a terra alla larghezza delle anche. Spingi sui talloni e solleva il bacino fino ad avere spalle, anche e ginocchia in linea. Stringi i glutei in alto e scendi con controllo.",
     tips: ["Non superare la linea della coscia con il bacino", "Mento leggermente rientrato", "Pausa di 1 secondo in alto"]
   },
   plank: {
@@ -96,7 +96,7 @@ const EX = {
   },
   kick: {
     name: "Kickback con elastico", alt: "Glute kickback con banda", frames: 3,
-    how: "Appoggiata a una sedia o al muro con la banda attorno alle caviglie o alle ginocchia. Porta la gamba indietro estendendo l'anca e stringendo il gluteo, poi torna lentamente.",
+    how: "Appoggiati a una sedia o al muro con la banda attorno alle caviglie o alle ginocchia. Porta la gamba indietro estendendo l'anca e stringendo il gluteo, poi torna lentamente.",
     tips: ["Bacino fermo, non inarcare la lombare", "Movimento corto e controllato"]
   },
   rem_gym: {
@@ -121,7 +121,7 @@ const EX = {
   },
   french: {
     name: "French press seduta unilaterale", alt: "Overhead triceps extension a un braccio", frames: 3,
-    how: "Seduta su una panca con schiena dritta. Con un manubrio in una mano sopra la testa, piega il gomito portando il peso dietro la nuca, poi estendi il braccio. Tieni il gomito fermo e vicino alla testa.",
+    how: "Siediti su una panca con la schiena dritta. Con un manubrio in una mano sopra la testa, piega il gomito portando il peso dietro la nuca, poi estendi il braccio. Tieni il gomito fermo e vicino alla testa.",
     tips: ["Gomito che punta in alto", "Fai tutte le ripetizioni su un lato e poi cambia"]
   }
 };
@@ -146,9 +146,9 @@ const SESSIONS = {
     sub: "Glutei e spalle",
     items: [
       { kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240,
-        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più sei libera di farlo: è solo un riscaldamento." },
+        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento." },
       { kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240,
-        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più sei libera di farlo: è solo un riscaldamento." },
+        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento." },
       ex("bridge", { kind: "reps", sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0 }),
       ex("plank",  { kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,55,55,60,60], rest: 0 }),
       { kind: "warmup", label: "Serie di riscaldamento", target: "kas",
@@ -165,7 +165,7 @@ const SESSIONS = {
     sub: "Schiena e gambe",
     items: [
       { kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240,
-        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più sei libera di farlo: è solo un riscaldamento." },
+        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento." },
       { kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, assumed: true,
         note: "Nel video questo punto non era visibile: ho ripreso la mobilità upper dell'allenamento A." },
       ex("bridge", { kind: "reps", sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0, assumed: true }),

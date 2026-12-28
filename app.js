@@ -1,14 +1,14 @@
 /* ============================================================
    App allenamento 6 settimane — PWA vanilla JS (v3)
-   Profili separati: Martina e Lorenza
+   Profili separati: Martina e Lorenzo
    ============================================================ */
 (function () {
   "use strict";
 
-  const VERSION = "4.0";
+  const VERSION = "5.0";
   const PROFILES = {
-    martina: { name: "Martina", a: "#ff4d8d", b: "#ff8a5b" },
-    lorenza: { name: "Lorenza", a: "#7c5cff", b: "#22b8ff" }
+    martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
+    lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
   };
   const META = "wk6.meta";
   const $app = document.getElementById("app");
@@ -20,7 +20,7 @@
   try { const m = JSON.parse(localStorage.getItem(META) || "{}"); if (PROFILES[m.profile]) profile = m.profile; } catch (e) {}
   function stateKey() { return "wk6.p." + profile; }
   function loadState() {
-    const base = { logs: {}, lastKg: {}, week: 1 };
+    const base = { logs: {}, lastKg: {}, week: 1, health: { height: "", hT: 0, entries: [] } };
     try { return Object.assign(base, JSON.parse(localStorage.getItem(stateKey()) || "{}")); } catch (e) { return base; }
   }
   function save(noPush) {
@@ -28,6 +28,7 @@
     if (!noPush) schedulePush();
   }
   const touch = (L) => { L.t = Date.now(); };
+  function H() { if (!state.health) state.health = { height: "", hT: 0, entries: [] }; return state.health; }
 
   /* ---------- sincronizzazione Firestore (REST) ---------- */
   const SYNC_KEY = "wk6.sync";
@@ -76,6 +77,12 @@
     });
     state.logs = out;
     state.lastKg = Object.assign({}, rem.lastKg || {}, state.lastKg || {});
+    // salute fisica: altezza (la più recente vince) + misurazioni per id (la più recente vince; le cancellazioni restano come "tombstone")
+    const hl = H(), hr = rem.health || {};
+    if ((hr.hT || 0) > (hl.hT || 0)) { hl.height = hr.height; hl.hT = hr.hT; }
+    const byId = {}; hl.entries.forEach((e) => { byId[e.id] = e; });
+    (hr.entries || []).forEach((e) => { if (!byId[e.id] || (e.t || 0) > (byId[e.id].t || 0)) byId[e.id] = e; });
+    hl.entries = Object.values(byId);
   }
   async function pull() {
     if (!syncOn() || pulling) return; pulling = true;
@@ -86,11 +93,11 @@
       if (!r.ok) throw new Error("http " + r.status);
       const d = await r.json();
       const rem = JSON.parse((d.fields && d.fields.data && d.fields.data.stringValue) || "{}");
-      const before = JSON.stringify(state.logs);
+      const before = JSON.stringify(state.logs) + JSON.stringify(H());
       mergeRemote(rem); save(true);
       setSyncStatus("ok");
-      if (before !== JSON.stringify(state.logs)) { refreshView(); }
-      if (JSON.stringify(rem.logs || {}) !== JSON.stringify(state.logs) || (rem.resetAt || 0) !== (state.resetAt || 0)) await push();
+      if (before !== JSON.stringify(state.logs) + JSON.stringify(H())) { refreshView(); }
+      if (JSON.stringify(rem.logs || {}) !== JSON.stringify(state.logs) || (rem.resetAt || 0) !== (state.resetAt || 0) || JSON.stringify(rem.health || {}) !== JSON.stringify(H())) await push();
     } catch (e) { setSyncStatus("err"); }
     pulling = false;
   }
@@ -128,7 +135,11 @@
     back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
     swap: '<svg class="i" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>',
     play: '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
-    check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+    heart: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0112 6.6 5.4 5.4 0 0121.3 12C19 16.4 12 21 12 21z"/></svg>',
+    cloud: '<svg class="i" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 10a4 4 0 01-1 8z"/></svg>',
+    trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
   };
 
   let intervals = [];
@@ -237,26 +248,115 @@
         <div class="pg-bar"><span style="width:${p}%"></span></div></div>
         <div class="cnt ${d === n ? "full" : ""}">${d === n ? "✓" : d + "/" + n}</div></a>`;
     };
+    const hh = latestHealth();
     $app.innerHTML = `
-      <section class="hero"><div class="row"><div><small>Bentornata</small><h1>Ciao ${P.name}</h1>
+      <section class="hero"><span class="deco"></span><div class="row" style="position:relative;z-index:2"><small>${P.g === "m" ? "Bentornato" : "Bentornata"}</small>
+        <div class="menuwrap"><button class="gear" id="gear" aria-label="Impostazioni" aria-expanded="false">${IC.gear}</button>
+        <div class="menu" id="menu" hidden>
+          <a href="#/salute">${IC.heart} Salute fisica</a>
+          <a href="#/sync">${IC.cloud} Sincronizzazione</a>
+          <a href="#/profili">${IC.swap} Cambia profilo</a>
+          <hr><button id="reset" class="danger">${IC.trash} Azzera progressi allenamenti</button>
+        </div></div></div>
+        <div class="row" style="margin-top:2px"><div><h1>Ciao ${P.name}</h1>
         <p>Piano di 6 settimane · 2 allenamenti a settimana</p></div>
         <div class="ring"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="34"/><circle class="pg" cx="40" cy="40" r="34" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div></div>
-        <div class="row" style="margin-top:14px"><span style="font-size:13px;opacity:.9">${sessDone} esercizi completati su ${all}</span>
-        <button class="swap" id="swap">${IC.swap} Cambia profilo</button></div></section>
+        <div style="margin-top:12px;font-size:13px;opacity:.9">${sessDone} esercizi completati su ${all}</div></section>
       <a class="syncpill" id="syncpill" href="#/sync">${syncLabel()}</a>
       <div class="sec">Settimana</div>
       <div class="weeks">${weeks}</div>
       <div class="tip"><b>Settimana ${w}</b><p>${WEEK_NOTES[w]}</p></div>
       <div class="sec">Allenamenti</div>
       ${card("A")}${card("B")}
+      <div class="sec">Salute fisica</div>
+      <a class="card health-card" href="#/salute"><div class="hico">${IC.heart}</div>
+        <div class="grow">${hh}</div><div class="cnt">›</div></a>
       <div class="tip"><b>Come progredire</b><p>Quando completi tutte le serie al massimo delle ripetizioni previste con tecnica pulita, aumenta il carico di 1–2 kg. I kg che inserisci vengono ricordati per la volta successiva.</p></div>
-      <div class="foot"><button class="link" id="reset">Azzera i dati di ${P.name}</button><br>Versione ${VERSION}</div>`;
+      <div class="foot">Versione ${VERSION}</div>`;
     $app.querySelector(".weeks").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return; state.week = +b.dataset.w; save(); renderHome();
     });
-    $app.querySelector("#swap").onclick = () => { location.hash = "#/profili"; };
+    const gear = $app.querySelector("#gear"), menu = $app.querySelector("#menu");
+    gear.onclick = (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; gear.setAttribute("aria-expanded", String(!menu.hidden)); };
     $app.querySelector("#reset").onclick = () => {
-      if (confirm("Cancellare progressi e carichi di " + P.name + "?")) { state = { logs: {}, lastKg: {}, week: 1, resetAt: Date.now() }; save(); renderHome(); }
+      menu.hidden = true;
+      if (!confirm("Azzerare TUTTI i progressi degli allenamenti di " + P.name + "? I dati di salute fisica non vengono toccati.")) return;
+      const t = prompt("Per confermare scrivi AZZERA (in maiuscolo):");
+      if (t !== "AZZERA") { alert("Operazione annullata: non è stato cancellato nulla."); return; }
+      state.logs = {}; state.lastKg = {}; state.week = 1; state.resetAt = Date.now(); save(); renderHome();
+    };
+  }
+  document.addEventListener("click", (e) => {
+    const m = document.getElementById("menu"); if (!m || m.hidden) return;
+    if (!e.target.closest("#menu")) { m.hidden = true; const g = document.getElementById("gear"); if (g) g.setAttribute("aria-expanded", "false"); }
+  });
+
+  /* ---------- salute fisica ---------- */
+  const HFIELDS = [["peso", "Peso", "kg"], ["vita", "Vita", "cm"], ["fianchi", "Fianchi", "cm"], ["petto", "Torace", "cm"], ["braccio", "Braccio", "cm"], ["coscia", "Coscia", "cm"], ["grasso", "Massa grassa", "%"]];
+  const num = (v) => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : null; };
+  const fmt = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
+  const live = () => H().entries.filter((e) => !e.del).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0)));
+  const withKey = (k) => live().filter((e) => num(e[k]) != null);
+  const lastVal = (k) => { const l = withKey(k); return l.length ? num(l[l.length - 1][k]) : null; };
+  const bmi = () => { const hm = num(H().height) / 100, p = lastVal("peso"); return hm > 0.5 && p ? p / (hm * hm) : null; };
+
+  function latestHealth() {
+    const p = lastVal("peso"), b = bmi(), n = live().length;
+    if (p == null && !num(H().height)) return `<b>Aggiungi altezza e peso</b><p class="muted" style="margin:2px 0 0">Tieni traccia di peso e misure nel tempo.</p>`;
+    const title = p != null ? fmt(p) + " kg" : "Altezza " + fmt(num(H().height)) + " cm";
+    return `<b>${title}</b><p class="muted" style="margin:2px 0 0">${b ? "BMI " + fmt(b) + " · " : ""}${n} ${n === 1 ? "misurazione" : "misurazioni"}</p>`;
+  }
+
+  function chartSVG(key, unit) {
+    const pts = withKey(key).map((e) => num(e[key]));
+    if (pts.length < 2) return "";
+    const W = 320, Hh = 120, pad = 22, mn = Math.min(...pts), mx = Math.max(...pts), rg = mx - mn || 1;
+    const xy = pts.map((v, i) => [pad + (i * (W - 2 * pad)) / (pts.length - 1), Hh - pad - ((v - mn) / rg) * (Hh - 2 * pad)]);
+    const dots = xy.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--c1)"/>`).join("");
+    return `<svg viewBox="0 0 ${W} ${Hh}" class="chart"><polyline fill="none" stroke="var(--c1)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${xy.map((p) => p.join(",")).join(" ")}"/>${dots}
+      <text x="${pad}" y="12" class="ct">${fmt(mx)} ${unit}</text><text x="${pad}" y="${Hh - 4}" class="ct">${fmt(mn)} ${unit}</text></svg>`;
+  }
+
+  function renderHealth() {
+    clearAnims(); stopTimer();
+    const P = PROFILES[profile], hl = H(), today = new Date().toISOString().slice(0, 10);
+    const delta = (k) => {
+      const l = withKey(k); if (l.length < 2) return "";
+      const d = num(l[l.length - 1][k]) - num(l[0][k]);
+      return `<small class="${d <= 0 ? "dn" : "up"}">${d > 0 ? "+" : ""}${fmt(d)} dall'inizio</small>`;
+    };
+    const tile = (lbl, v, u, k) => `<div class="tile"><small>${lbl}</small><b>${v == null ? "—" : fmt(v) + (u ? " " + u : "")}</b>${k ? delta(k) : ""}</div>`;
+    const chart = chartSVG("peso", "kg");
+    const hist = live().slice().reverse().map((e) => {
+      const day = new Date(e.date + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
+      const vals = HFIELDS.filter((f) => num(e[f[0]]) != null).map((f) => f[1] + " " + fmt(num(e[f[0]])) + " " + f[2]).join(" · ");
+      return `<div class="card hrow"><div class="grow"><b>${day}</b><p>${vals}</p></div><button class="x" data-del="${e.id}" aria-label="Elimina misurazione">✕</button></div>`;
+    }).join("");
+    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Salute fisica</h1><p>${P.name}</p></header>
+      <div class="tiles">${tile("Peso", lastVal("peso"), "kg", "peso")}${tile("BMI", bmi(), "", null)}${tile("Vita", lastVal("vita"), "cm", "vita")}${tile("Altezza", num(hl.height), "cm", null)}</div>
+      ${chart ? `<div class="card pad"><div class="lbl">Andamento del peso</div>${chart}</div>` : ""}
+      <div class="card pad"><div class="lbl">Altezza</div>
+        <div class="fld2"><input id="hgt" inputmode="decimal" placeholder="es. 170" value="${esc(hl.height)}"><span>cm</span></div></div>
+      <div class="card pad"><div class="lbl">Nuova misurazione</div>
+        <div class="fld2 full"><input id="mdate" type="date" value="${today}" max="${today}"></div>
+        <div class="grid2">${HFIELDS.map((f) => `<div class="fld2"><input data-k="${f[0]}" inputmode="decimal" placeholder="${f[1]}"><span>${f[2]}</span></div>`).join("")}</div>
+        <p id="hmsg" class="muted"></p>
+        <button class="btn" id="hsave">Salva misurazione</button></div>
+      <div class="sec">Storico</div>
+      <div id="hist">${hist || '<p class="muted" style="margin:4px 6px">Nessuna misurazione ancora.</p>'}</div>
+      <div class="foot">I dati di salute restano privati e si sincronizzano come i progressi.</div>`;
+    $app.querySelector("#hgt").onchange = (ev) => { hl.height = ev.target.value.replace(",", "."); hl.hT = Date.now(); save(); renderHealth(); };
+    $app.querySelector("#hsave").onclick = () => {
+      const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: $app.querySelector("#mdate").value || today, t: Date.now() };
+      let any = false;
+      $app.querySelectorAll("[data-k]").forEach((i) => { const n = num(i.value); if (n != null) { e[i.dataset.k] = n; any = true; } });
+      if (!any) { $app.querySelector("#hmsg").textContent = "Inserisci almeno un valore."; return; }
+      hl.entries.push(e); save(); renderHealth();
+    };
+    $app.querySelector("#hist").onclick = (ev) => {
+      const b = ev.target.closest("[data-del]"); if (!b) return;
+      if (!confirm("Eliminare questa misurazione?")) return;
+      const e = hl.entries.find((x) => x.id === b.dataset.del); if (e) { e.del = true; e.t = Date.now(); save(); renderHealth(); }
     };
   }
 
@@ -385,7 +485,7 @@
     clearAnims(); stopTimer();
     const P = PROFILES[profile];
     $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Indietro</a><h1>Sincronizzazione</h1><p>Profilo di ${P.name}</p></header>
-      <div class="tip"><b>Come funziona</b><p>Inserisci lo stesso codice su tutti i telefoni. I progressi di Martina e Lorenza restano separati, ma ognuna li ritrova su ogni telefono su cui inserisce il codice. Il codice è privato: non condividerlo con altri.</p></div>
+      <div class="tip"><b>Come funziona</b><p>Inserisci lo stesso codice su tutti i telefoni. I progressi di Martina e Lorenzo restano separati, ma ognuno ritrova i propri su ogni telefono su cui inserisce il codice. Il codice è privato: non condividerlo con altri.</p></div>
       ${syncReady() ? `<div class="tip"><b>Codice di sincronizzazione</b>
         <input id="code" class="codein" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="almeno 8 caratteri (lettere e numeri)" value="${esc(syncCode)}">
         <button class="btn" id="savecode">Salva e sincronizza</button>
@@ -409,6 +509,7 @@
   function route(keepScroll) {
     const hash = location.hash;
     if (hash === "#/sync" && profile) { renderSync(); window.scrollTo(0, 0); return; }
+    if (hash === "#/salute" && profile) { renderHealth(); window.scrollTo(0, 0); return; }
     if (hash === "#/profili" || !profile) { renderPicker(); window.scrollTo(0, 0); return; }
     const m = hash.match(/^#\/w\/(\d)\/([AB])$/);
     if (m) renderWorkout(+m[1], m[2]); else renderHome();
