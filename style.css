@@ -284,3 +284,25 @@ svg.i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentCol
 .bar span{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--c1),var(--c2));min-height:3px}
 .bar b{position:absolute;top:0;font-size:11px;color:var(--muted)}
 .bar small{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ---------- v10.4: percorso guidato ---------- */
+.gdbtn{margin:14px 0 4px}
+.gdnote{margin:0 4px 14px;font-size:13px}
+.coach .mmeta,.gd .mmeta{display:none}
+.coach .mwrap{margin:0 auto 6px}
+.coach .anim{margin:0 auto;border-radius:18px}
+.coach .big{font-size:64px}
+.gd{overflow:auto;place-items:start center;padding:10px}
+.gdc{background:var(--card);border-radius:26px;padding:14px 16px 16px;width:100%;max-width:400px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55);margin:auto}
+.gdtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gdtop small{color:var(--muted);font-weight:700;font-size:12.5px}
+.gdtop .x{width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:16px}
+.gdc h3{margin:12px 0 0;font-size:20px}
+.gdc .gs{margin:2px 0 8px;color:var(--muted);font-size:13.5px;font-weight:600}
+.gdc .big{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1.05;margin:8px 0 2px;background:linear-gradient(135deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gdc .cm{min-height:38px;font-weight:700;margin-bottom:10px;font-size:15px}
+.gdctl{display:flex;justify-content:center;gap:14px;margin-top:12px}
+.gdctl button{width:62px;height:62px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:30px;font-weight:700;line-height:1}
+.gdctl button.pri{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-size:24px}
+.gdc .gh{margin:10px 0 0;color:var(--muted);font-size:12px}
+.gdc #gextra{margin-bottom:4px}
