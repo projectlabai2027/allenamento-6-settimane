@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "9.3";
+  const VERSION = "10.0";
   const PROFILES = {
     martina: { name: "Martina", g: "f", diary: true, a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -180,7 +180,7 @@
     wrap.appendChild(box);
     const cr = Rig.credit(id), mus = Rig.muscles(id);
     wrap.appendChild(h('<div class="mmeta">' + (mus.length ? '<div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div>" : "") +
-      (cr ? '<div class="vcred">' + cr + " · serve la connessione a internet</div>" : "") + "</div>"));
+      (cr ? '<div class="vcred">' + cr + (Rig.needsNet(id) ? " · serve la connessione a internet" : "") + "</div>" : "") + "</div>"));
     return wrap;
   }
   function thumbHTML(id, n) { return `<span class="thumb">${Rig.thumb(id)}<b class="n">${n}</b></span>`; }

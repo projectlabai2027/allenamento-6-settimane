@@ -1,7 +1,10 @@
 // Service worker: cache-first per funzionare offline in palestra
-const CACHE = "wk6-v16";
+const CACHE = "wk6-v17";
 const FILES = ["./", "index.html", "style.css", "data.js", "config.js", "video.js", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+
+const CLIP_IDS = ["gatto","seduta","squat","affondo_basso","crunch","calci","wgs","spalle","braccia","apertura","wall","swing","bridge","plank","kas","rem_panca","stacchi_a","press","kick","rem_gym","stacchi_b","alzate","affondi","french"];
+CLIP_IDS.forEach((k) => { FILES.push("clips/" + k + ".mp4"); FILES.push("clips/" + k + ".jpg"); });
 
 self.addEventListener("install", (e) => {
   // "reload" = ignora la cache HTTP del browser, così si scaricano sempre i file aggiornati

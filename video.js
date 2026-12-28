@@ -38,6 +38,13 @@
     pushup: { yt: "QBlYp-EwHlo", by: "PureGym", t: "Decline Push Up" },
     hipthrust: { yt: "6UqXj53fOro", by: TAL, t: "Hip Thrust" }
   };
+  /* Clip locali tagliate dal video della scheda della coach (solo profilo di Martina): id -> [larghezza, altezza] */
+  const CLIPS = {
+    gatto: [360, 524], seduta: [360, 524], squat: [360, 524], affondo_basso: [360, 524], crunch: [360, 524], calci: [360, 524],
+    wgs: [360, 524], spalle: [360, 524], braccia: [360, 524], apertura: [360, 524], wall: [360, 524], swing: [360, 524],
+    bridge: [360, 162], plank: [360, 290], kas: [360, 412], rem_panca: [360, 202], stacchi_a: [360, 572], press: [360, 644], kick: [360, 394],
+    rem_gym: [360, 600], stacchi_b: [320, 570], alzate: [360, 600], affondi: [360, 600], french: [360, 644]
+  };
   /* per il profilo maschile alcuni esercizi hanno una variante diversa */
   const V_M = { french: { yt: "cRfvarn2jfU", by: "Travis Tarrant", t: "DB Overhead Extension" } };
 
@@ -48,7 +55,7 @@
     rem_panca: ["schiena", "bicipiti"], stacchi_a: ["glutei", "femorali"], press: ["spalle", "tricipiti"], kick: ["glutei"], rem_gym: ["schiena", "bicipiti"],
     stacchi_b: ["femorali", "glutei"], affondi: ["quadricipiti", "glutei"], french: ["tricipiti"], alzate: ["spalle"], deadbug: ["addome"],
     goblet: ["quadricipiti", "glutei"], benchpress: ["petto", "tricipiti"], curl: ["bicipiti"], bulgaro: ["quadricipiti", "glutei"], pushup: ["petto", "tricipiti"],
-    hipthrust: ["glutei", "femorali"]
+    hipthrust: ["glutei", "femorali"], braccia: ["spalle"]
   };
   const NAMES = { glutei: "Glutei", quadricipiti: "Quadricipiti", femorali: "Femorali", petto: "Petto", schiena: "Dorsali (schiena)", spalle: "Spalle", bicipiti: "Bicipiti", tricipiti: "Tricipiti", addome: "Addome", polpacci: "Polpacci" };
 
@@ -68,7 +75,24 @@
     f.referrerPolicy = "strict-origin-when-cross-origin";
     container.appendChild(f);
   }
+  function mountClip(container, id) {
+    const [w, h] = CLIPS[id], ar = w / h;
+    container.style.aspectRatio = String(ar);
+    container.style.width = ar >= 1 ? "100%" : "min(100%, calc(62vh * " + ar.toFixed(3) + "))";
+    const vd = document.createElement("video");
+    vd.src = "clips/" + id + ".mp4"; vd.poster = "clips/" + id + ".jpg";
+    vd.muted = true; vd.loop = true; vd.playsInline = true; vd.preload = "auto";
+    vd.setAttribute("muted", ""); vd.setAttribute("playsinline", ""); vd.setAttribute("webkit-playsinline", "");
+    vd.setAttribute("aria-label", "Video dell'esercizio");
+    vd.addEventListener("click", () => { if (vd.paused) vd.play().catch(() => {}); else vd.pause(); });
+    container.appendChild(vd);
+    if ("IntersectionObserver" in global) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) vd.play().catch(() => {}); else vd.pause(); }), { threshold: 0.25 });
+      io.observe(vd);
+    } else vd.play().catch(() => {});
+  }
   function mount(container, id, o) {
+    if (!male && CLIPS[id]) { mountClip(container, id); return {}; }
     const d = info(id);
     container.style.aspectRatio = "16 / 9";
     if (!d) { container.innerHTML = '<div class="novid">Video non disponibile</div>'; return {}; }
@@ -87,9 +111,10 @@
     mount,
     stopAll() {},
     setWho(w) { male = w === "m"; },
-    thumb(id) { const d = info(id); return d ? '<img class="vt" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + d.yt + '/mqdefault.jpg">' : ""; },
-    credit(id) { const d = info(id); return d ? "Video: <b>" + esc(d.by) + "</b> · “" + esc(d.t) + "” (YouTube)" : ""; },
+    thumb(id) { if (!male && CLIPS[id]) return '<img class="vt" loading="lazy" alt="" src="clips/' + id + '.jpg">'; const d = info(id); return d ? '<img class="vt" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + d.yt + '/mqdefault.jpg">' : ""; },
+    needsNet(id) { return male || !CLIPS[id]; },
+    credit(id) { if (!male && CLIPS[id]) return "Video dalla <b>scheda della tua coach</b>"; const d = info(id); return d ? "Video: <b>" + esc(d.by) + "</b> · “" + esc(d.t) + "” (YouTube)" : ""; },
     muscles(id) { return (MUS[id] || []).map((t) => NAMES[t] || t); },
-    has: (id) => !!V[id], ids: () => Object.keys(V)
+    has: (id) => !!V[id] || !!CLIPS[id], ids: () => Object.keys(V), clipIds: () => Object.keys(CLIPS)
   };
 })(window);

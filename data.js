@@ -6,59 +6,65 @@
 const EX = {
   /* ---------- MOBILITA' LOWER (riscaldamento) ---------- */
   calci: {
-    name: "Calci frontali a gamba tesa", alt: "Leg swing frontale", frames: 3, secs: 40,
+    name: "Calci frontali a gamba tesa", alt: "Leg swing frontale", frames: 3, secs: 30,
     how: "In piedi, una mano sul fianco. Porta la gamba tesa avanti e indietro come un pendolo, controllando il movimento. Busto stabile, addome attivo.",
     tips: ["Cambia gamba a metà tempo", "Ampiezza progressiva, senza strappi"]
   },
   gatto: {
-    name: "Gatto-cammello", alt: "Cat-cow a quattro zampe", frames: 2, secs: 40,
+    name: "Gatto-cammello", alt: "Cat-cow a quattro zampe", frames: 2, secs: 30,
     how: "A quattro zampe, mani sotto le spalle e ginocchia sotto le anche. Inarca la schiena verso l'alto (gatto), poi scendi con il bacino e alza lo sguardo (cammello).",
     tips: ["Muovi tutta la colonna, vertebra dopo vertebra", "Respira con il movimento"]
   },
   seduta: {
-    name: "Rotazione bacino da seduta", alt: "90/90 hip switch", frames: 3, secs: 40,
+    name: "Rotazione bacino da seduta", alt: "90/90 hip switch", frames: 3, secs: 30,
     how: "Siediti a terra con le ginocchia piegate. Lascia cadere entrambe le ginocchia da un lato e poi dall'altro, ruotando il bacino e restando con il busto alto.",
     tips: ["Mani d'appoggio dietro, schiena lunga", "Mantieni i piedi a contatto con il suolo"]
   },
   squat: {
-    name: "Squat profondo con mani giunte", alt: "Prying squat / Cossack squat", frames: 3, secs: 40,
+    name: "Squat profondo con mani giunte", alt: "Prying squat / Cossack squat", frames: 3, secs: 30,
     how: "Gambe larghe, scendi in uno squat profondo con le mani giunte davanti al petto e i gomiti che spingono le ginocchia in fuori. Sposta il peso a destra e a sinistra.",
     tips: ["Talloni a terra", "Petto alto, ginocchia in linea con i piedi"]
   },
   affondo_basso: {
-    name: "Affondo basso con rotazione", alt: "Low lunge con apertura del busto", frames: 2, secs: 40,
+    name: "Affondo basso con rotazione", alt: "Low lunge con apertura del busto", frames: 2, secs: 30,
     how: "Da un affondo profondo con il ginocchio posteriore vicino al suolo, ruota il busto verso la gamba avanti aprendo il braccio. Torna al centro e cambia lato.",
     tips: ["Bacino basso e stabile", "Il movimento viene dal torace, non dalla zona lombare"]
   },
   crunch: {
-    name: "Mini crunch supino", alt: "Abdominal curl-up", frames: 3, secs: 40,
+    name: "Mini crunch supino", alt: "Abdominal curl-up", frames: 3, secs: 30,
     how: "Sdraiati sulla schiena con le ginocchia piegate e i piedi a terra. Scivola con le mani lungo le cosce sollevando appena testa e spalle, poi rilascia lentamente.",
     tips: ["Mento leggermente rientrato", "Lombare a contatto con il tappetino"]
   },
 
   /* ---------- MOBILITA' UPPER (riscaldamento) ---------- */
   spalle: {
-    name: "Abbraccio con circonduzione dei gomiti", alt: "Shoulder circles con braccia incrociate", frames: 4, secs: 40,
+    name: "Abbraccio con circonduzione dei gomiti", alt: "Shoulder circles con braccia incrociate", frames: 4, secs: 30,
     how: "In piedi di profilo, incrocia le braccia sul petto come in un abbraccio. Solleva i gomiti e ruota le spalle in modo ampio e controllato.",
     tips: ["Non alzare le spalle verso le orecchie", "Cambia verso di rotazione a metà tempo"]
   },
+  braccia: {
+    name: "Rotazione delle braccia in piedi", alt: "Arm sweeps / circonduzioni", secs: 30,
+    how: "In piedi, parti con le braccia incrociate al petto. Porta un braccio in alto e in fuori con un ampio movimento circolare, poi l'altro, aprendo il petto e ruotando leggermente il busto.",
+    tips: ["Movimento ampio e fluido", "Segui la mano con lo sguardo", "Respira con regolarità"],
+    err: "Alzare le spalle verso le orecchie o irrigidire il collo."
+  },
   apertura: {
-    name: "Apertura braccia a T e Y", alt: "Y-T raise in piedi", frames: 3, secs: 40,
+    name: "Apertura braccia a T e Y", alt: "Y-T raise in piedi", frames: 3, secs: 30,
     how: "In piedi davanti alla spalliera, apri le braccia a T all'altezza delle spalle, poi alzale a V (Y) sopra la testa. Scapole che scendono e si avvicinano.",
     tips: ["Petto aperto, collo lungo", "Controlla sia la salita sia la discesa"]
   },
   wall: {
-    name: "Wall angel", alt: "Scivolamento delle braccia sul muro", frames: 3, secs: 40,
+    name: "Wall angel", alt: "Scivolamento delle braccia sul muro", frames: 3, secs: 30,
     how: "Schiena contro la spalliera (o il muro), gomiti e mani a contatto. Fai scivolare le braccia verso l'alto come un angelo senza staccare schiena, gomiti e polsi.",
     tips: ["Costole giù, non inarcare la schiena", "Se i polsi si staccano riduci l'ampiezza"]
   },
   swing: {
-    name: "Oscillazioni di braccia", alt: "Arm swing / Arm cross", frames: 3, secs: 40,
+    name: "Oscillazioni di braccia", alt: "Arm swing / Arm cross", frames: 3, secs: 30,
     how: "In piedi, oscilla le braccia incrociandole davanti al petto e aprendole in diagonale, con un movimento fluido e rilassato.",
     tips: ["Ginocchia morbide", "Ritmo costante, respira"]
   },
   wgs: {
-    name: "Affondo con mano a terra e rotazione", alt: "World's greatest stretch", frames: 4, secs: 40,
+    name: "Affondo con mano a terra e rotazione", alt: "World's greatest stretch", frames: 4, secs: 30,
     how: "Dalla posizione di affondo lungo con le mani a terra, porta il gomito verso il suolo, poi ruota il busto aprendo il braccio verso l'alto. Cambia lato.",
     tips: ["Sguardo segue la mano che sale", "Gamba posteriore attiva"]
   },
@@ -126,8 +132,8 @@ const EX = {
 };
 
 /* Warm-up: elenco degli esercizi di mobilità */
-const MOB_LOWER = ["calci", "gatto", "seduta", "squat", "affondo_basso", "crunch"];
-const MOB_UPPER = ["wgs", "spalle", "apertura", "wall", "swing"];
+const MOB_LOWER = ["gatto", "seduta", "squat", "affondo_basso", "crunch", "calci"];   // ordine del video
+const MOB_UPPER = ["wgs", "spalle", "braccia", "apertura", "wall", "swing"];   // ordine del video
 
 /* ---------- PROGRESSIONE (6 settimane) ----------
    Regola: nei blocchi settimane 1-3 e 4-6 le ripetizioni salgono di +1 a settimana;
@@ -140,18 +146,18 @@ const REPS_STD = (b) => [b, b + 1, b + 2, b + 1, b + 2, b + 3];
 function ex(id, opt) { return Object.assign({ ex: id }, opt); }
 
 const WEEK_NOTES = {
-  1: "Settimana di ingresso: impara i movimenti e scegli un carico con cui chiudi tutte le serie con 2 ripetizioni di scorta.",
-  2: "+1 ripetizione per serie. Stesso carico della settimana 1.",
-  3: "Picco del blocco: +1 ripetizione. Se chiudi tutte le serie con tecnica pulita, aumenta il carico di 1-2 kg la prossima settimana.",
-  4: "Nuovo blocco: riparti dalle ripetizioni più basse con carico maggiore (stacchi rumeni: una serie in più).",
-  5: "+1 ripetizione per serie. Mantieni la tecnica.",
-  6: "Ultima settimana: massime ripetizioni del blocco. Dai tutto, ma sempre con tecnica pulita."
+  1: "Settimana 1 della tua scheda: scegli il peso giusto basandoti sul cedimento (leggi il messaggio della tua coach nella guida).",
+  2: "Stesse serie e ripetizioni della settimana 1: cerca di aumentare il carico quando riesci a farle tutte con tecnica corretta.",
+  3: "Ancora le stesse ripetizioni: se arrivi alle ripetizioni indicate con facilità, il peso è basso.",
+  4: "Settimana 4: in diversi esercizi sale di 1 ripetizione (come nella tua scheda: alzate 9, affondi 9, French press 13, stacchi 8).",
+  5: "Mantieni le ripetizioni della settimana 4 e aumenta il carico quando la tecnica resta pulita.",
+  6: "Ultima settimana: stesse ripetizioni della 4 e 5, con il carico più alto che riesci a gestire con tecnica corretta."
 };
 
 /* ---------- esercizi aggiuntivi (piano di Lorenzo) ---------- */
 Object.assign(EX, {
   deadbug: {
-    name: "Dead bug", alt: "Insetto morto (core)", secs: 40,
+    name: "Dead bug", alt: "Insetto morto (core)", secs: 30,
     how: "Sdraiati sulla schiena con le braccia tese verso il soffitto e le ginocchia piegate a 90° sopra i fianchi. Allunga lentamente un braccio dietro la testa e la gamba opposta in avanti, senza staccare la zona lombare dal pavimento, poi torna e cambia lato.",
     tips: ["Lombare sempre a contatto con il pavimento", "Movimento lento e controllato", "Espira mentre allunghi braccio e gamba"]
   },
@@ -195,6 +201,8 @@ const SETS_L = [3, 3, 3, 4, 4, 4];
 const TEMPO_L = ["2-0-2", "2-0-2", "3-1-1", "3-1-1", "3-1-1", "4-1-1"];
 const REST_C = [90, 90, 75, 75, 60, 60];
 const REST_I = [60, 60, 45, 45, 40, 40];
+const MOB_NOTE_M = "Ripeti ogni esercizio per almeno 30 secondi: intuitivamente, se senti il bisogno di tenere una posizione per qualche secondo in più, sei libera di farlo. È solo un riscaldamento.";
+const WARM_NOTE_M = "L'esercizio che troverai subito sotto è il PRIMO ESERCIZIO effettivo del tuo workout. Prima di iniziare a caricare i kg giusti (il tuo carico allenante, con cui fai fatica), fai una serie o due del primo esercizio che troverai sotto, molto leggere. Usa un peso più basso per riscaldarti e abituarti al movimento. Tieniti sulle 8/10 ripetizioni (non stancarti, è un riscaldamento). Queste serie non contarle come allenanti. N.B. Non c'è un video a parte perché mi riferisco sempre all'esercizio sottostante.";
 const MOB_NOTE = "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento.";
 
 /* ---------- CARDIO: sessioni guidate a intervalli ---------- */
@@ -240,32 +248,30 @@ const PLANS = {
       A: {
         title: "Allenamento A", sub: "Glutei e spalle",
         items: [
-          { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240, note: MOB_NOTE },
-          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, note: MOB_NOTE },
-          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0 },
-          { ph: "act", ex: "plank", kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,55,55,60,60], rest: 0 },
-          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "kas",
-            note: "Prima di caricare i kg giusti, fai 1-2 serie del primo esercizio con un peso molto leggero (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
-          { ph: "main", ex: "kas", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(8), rest: 120 },
-          { ph: "main", ex: "rem_panca", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6), rest: 120 },
-          { ph: "main", ex: "stacchi_a", kind: "reps", sets: [3,3,3,4,4,4], reps: [8,9,10,8,9,10], rest: 120 },
-          { ph: "main", ex: "press", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(10), rest: 60 },
-          { ph: "main", ex: "kick", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(10), rest: 60 }
+          { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 180, note: MOB_NOTE_M },
+          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 180, note: MOB_NOTE_M },
+          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [1,1,1,1,1,1], reps: [25,25,25,25,25,25], rest: 0 },
+          { ph: "act", ex: "plank", kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,50,50,50,50], rest: 0 },
+          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "kas", note: WARM_NOTE_M },
+          { ph: "main", ex: "kas", kind: "reps", sets: [4,4,4,4,4,4], reps: [8,8,8,9,9,9], rest: 120 },
+          { ph: "main", ex: "rem_panca", kind: "reps", sets: [4,4,4,4,4,4], reps: [6,6,6,7,7,7], rest: 120 },
+          { ph: "main", ex: "stacchi_a", kind: "reps", sets: [3,3,3,3,3,3], reps: [8,8,8,9,9,9], rest: 120 },
+          { ph: "main", ex: "press", kind: "reps", sets: [4,4,4,4,4,4], reps: [10,10,10,11,11,11], rest: 60 },
+          { ph: "main", ex: "kick", kind: "reps", sets: [3,3,3,3,3,3], reps: [10,10,10,11,11,11], rest: 60 }
         ]
       },
       B: {
         title: "Allenamento B", sub: "Schiena e gambe",
         items: [
-          { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240, note: MOB_NOTE },
-          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, note: MOB_NOTE },
-          { ph: "act", ex: "plank", kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,55,55,60,60], rest: 0 },
-          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "rem_gym",
-            note: "Prima di iniziare, fai 1-2 serie leggere del primo esercizio (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
-          { ph: "main", ex: "rem_gym", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6), rest: 150 },
-          { ph: "main", ex: "stacchi_b", kind: "reps", sets: [3,3,3,4,4,4], reps: [8,9,10,8,9,10], rest: 120, note: "Discesa lenta di 4 secondi." },
-          { ph: "main", ex: "alzate", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(8), rest: 60 },
-          { ph: "main", ex: "affondi", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(8), rest: 90 },
-          { ph: "main", ex: "french", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(12), rest: 60, note: "Tutte le ripetizioni su un braccio, poi cambia." }
+          { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 180, note: MOB_NOTE_M },
+          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 180, note: MOB_NOTE_M },
+          { ph: "act", ex: "plank", kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,50,50,50,50], rest: 0 },
+          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "rem_gym", note: WARM_NOTE_M },
+          { ph: "main", ex: "rem_gym", kind: "reps", sets: [4,4,4,4,4,4], reps: [7,7,7,7,7,7], rest: 150 },
+          { ph: "main", ex: "stacchi_b", kind: "reps", sets: [4,4,4,4,4,4], reps: [6,7,7,8,8,8], rest: 120, note: "Discesa lenta di 4 secondi." },
+          { ph: "main", ex: "alzate", kind: "reps", sets: [3,3,3,3,3,3], reps: [8,8,8,9,9,9], rest: 60 },
+          { ph: "main", ex: "affondi", kind: "reps", sets: [3,3,3,3,3,3], reps: [8,8,8,9,9,9], rest: 90 },
+          { ph: "main", ex: "french", kind: "reps", sets: [3,3,3,3,3,3], reps: [12,12,12,13,13,13], rest: 60 }
         ]
       }
       ,
@@ -338,7 +344,7 @@ const GUIDE_COMMON = [
     "Il **recupero** è il tempo di pausa tra una serie e l'altra. Se ti serve un po' di più, usa il pulsante «+15s».",
     "Il **tempo** (es. 3-1-1) indica i secondi di discesa, pausa in basso e salita. Esempio: 3 secondi per scendere, 1 di pausa, 1 per risalire."] },
   { t: "Video, muscoli e coach", p: [
-    "Ogni esercizio ha un video di un **coach vero** che lo esegue (da YouTube, con il player ufficiale), con i muscoli che lavorano indicati sotto e l'errore più comune da evitare. I video sono di altri coach e restano su YouTube: servono la connessione a internet e, se vuoi, puoi toccare lo schermo per vederli a tutto schermo. Alcuni sono in inglese.",
+    "Ogni esercizio ha un video che mostra il movimento, con i muscoli che lavorano indicati sotto e l'errore più comune da evitare. Per Martina sono i video della sua scheda, tagliati sul movimento esatto e disponibili anche senza internet. Per Lorenzo sono video di altri coach su YouTube: servono la connessione e a volte compare la pubblicità.",
     "Nel riquadro di ogni esercizio principale trovi **«Fai la prossima serie con il coach»**: il coach conta le ripetizioni a voce, ti dà il ritmo giusto (rispettando il tempo del piano) e ti incoraggia a metà serie e nelle ultime ripetizioni. A fine serie segna la serie come fatta e fa partire il recupero.",
     "Dal menu ⚙ puoi attivare o spegnere la **voce motivazionale**. Su alcuni telefoni la voce parte solo dopo che hai toccato lo schermo almeno una volta."] },
   { t: "Quanto peso usare", p: [
@@ -351,11 +357,15 @@ const GUIDE_COMMON = [
 ];
 const GUIDE_BY = {
   martina: [
+    { t: "Il messaggio della tua coach", p: [
+      "«Per scegliere il peso giusto devi basarti sul **CEDIMENTO**. Il peso giusto ti permetterà di arrivare a malapena alle ripetizioni indicate, sfinita ma con la tecnica sempre corretta. Se fai più ripetizioni di quelle indicate significa che il peso è basso. Quando dovrai aumentare kg o ripetizioni lo indicherò io.»"] },
     { t: "Il tuo piano", p: [
       "Programma di 6 settimane con 4 allenamenti a settimana: 2 di forza, **A** (glutei e spalle) e **B** (schiena e gambe), e 2 di **corsa** (Corsa 1 e Corsa 2). Un esempio di settimana: A, corsa, B, corsa, con almeno un giorno di riposo ogni tanto.",
-      "Allenamento A: mobilità lower e upper, glute bridge, plank, serie di riscaldamento, poi 5 esercizi principali (kas glute bridge, rematore su panca, stacchi rumeni monopodalici, military press, kickback con elastico).",
-      "Allenamento B: mobilità lower e upper, plank, serie di riscaldamento, poi 5 esercizi principali (rematore con manubri, stacchi rumeni, alzate laterali, affondi statici, French press).",
-      "Gli esercizi segnati «da verificare» non erano visibili nel video del piano: confermali con la tua coach."] },
+      "Allenamento A: mobilità lower e upper, glute bridge, plank, serie di riscaldamento, poi 5 esercizi principali (kas glute bridge, rematore singolo su panca, stacchi rumeni monopodalici, military press, kickback con elastico).",
+      "Allenamento B: mobilità lower e upper, plank, serie di riscaldamento, poi 5 esercizi principali (rematore con manubri, stacchi rumeni, alzate laterali, affondi statici, French press seduta unilaterale).",
+      "Gli esercizi, l'ordine, i video e i numeri sono quelli della scheda della tua coach. I video sono tagliati sul movimento esatto di ogni esercizio e funzionano anche senza internet."] },
+    { t: "La progressione", p: [
+      "Nel video della tua scheda si vedono i numeri della **settimana 1** (A e B) e della **settimana 4** (B). Le altre settimane le ho ricavate con la stessa logica (circa +1 ripetizione ogni 3 settimane, recuperi invariati): conferma sempre con la tua coach, perché l'aumento di kg o ripetizioni lo decide lei."] },
     { t: "Corsa da zero: come funziona", p: [
       "Parti con tratti di corsa leggera alternati a camminata: la settimana 1 sono 8 volte 1 minuto di corsa e 2 di camminata, e a ogni settimana i tratti di corsa si allungano fino a 10 minuti. Ogni uscita comincia con 5 minuti di camminata veloce e finisce con 5 di defaticamento.",
       "Il ritmo giusto è quello da chiacchierata: se non riesci a dire una frase intera, rallenta. Non serve correre veloce, serve costanza. Se una settimana è troppo dura, ripeti quella precedente.",
@@ -364,9 +374,7 @@ const GUIDE_BY = {
     { t: "Diario allenamenti", p: [
       "Nel **Diario** (menu ⚙ o riquadro nella home) registri i dati reali di ogni seduta: durata, distanza, battito medio e massimo, calorie e sforzo percepito. Li leggi dall'app Fitness o Salute del tuo iPhone / Apple Watch e li riporti qui.",
       "Dentro ogni allenamento trovi anche il pulsante **«Aggiungi i dati di questo allenamento»**, che apre il diario già compilato con la seduta e la settimana giusta.",
-      "Il diario si sincronizza tra i tuoi dispositivi come i progressi e mostra il riepilogo della settimana e i minuti per ogni settimana del piano."] },
-    { t: "La progressione", p: [
-      "Nelle settimane 1–3 le ripetizioni salgono di 1 a settimana. Alla settimana 4 si riparte dalle ripetizioni più basse con più carico (e una serie in più negli stacchi rumeni). Nelle settimane 5–6 le ripetizioni salgono ancora."] }
+      "Il diario si sincronizza tra i tuoi dispositivi come i progressi e mostra il riepilogo della settimana e i minuti per ogni settimana del piano."] }
   ],
   lorenza: [
     { t: "Il tuo piano", p: [
