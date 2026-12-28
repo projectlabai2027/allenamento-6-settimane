@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "10.1";
+  const VERSION = "10.2";
   const PROFILES = {
     martina: { name: "Martina", g: "f", diary: true, a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -708,21 +708,30 @@
         const kg = row.querySelector(".kg"), rp = row.querySelector(".rp"), chk = row.querySelector(".chk"), go = row.querySelector(".go");
         if (kg) kg.oninput = () => { S_.kg = kg.value; touch(L); save(); };
         if (rp) rp.oninput = () => { S_.reps = rp.value; touch(L); save(); };
-        if (go) go.onclick = () => startTimer(at(it.secs, w), e.name, () => { S_.done = true; chk.classList.add("on"); touch(L); afterCheck(); }, "hold");
+        if (go) go.onclick = () => startTimer(at(it.secs, w), e.name, () => { S_.done = true; chk.classList.add("on"); touch(L); afterCheck(); restAfter(k); }, "hold");
         chk.onclick = () => {
           S_.done = !S_.done; touch(L); chk.classList.toggle("on", S_.done);
           if (S_.done) {
             if (S_.kg) state.lastKg[it.ex] = S_.kg;
             if (rp && !S_.reps) { S_.reps = String(at(it.reps, w)); rp.value = S_.reps; }
             if (rest && k < n - 1) startTimer(rest, "Recupero", null, "rest");
-            else if (k < n - 1 || !it.rest) toast(pick("set"));
+            else if (k < n - 1) toast(pick("set"));
           }
           afterCheck();
+          if (S_.done && k === n - 1) restAfter(k);
         };
         rowsData.push({ S_, chk });
         tbl.appendChild(row);
       }
       body.appendChild(tbl);
+      // dopo l'ultima serie parte subito il recupero prima dell'esercizio successivo (e tra le serie a tempo)
+      function restAfter(k) {
+        if (k < n - 1) { if (isT && rest) startTimer(rest, "Recupero", null, "rest"); return; }
+        const nx = SESS(s).items[i + 1];
+        if (!nx) return;
+        const nm = nx.label || (EX[nx.ex] && EX[nx.ex].name) || "il prossimo esercizio";
+        startTimer(rest || 30, "Recupero · poi " + nm, null, "rest");
+      }
       function afterCheck() {
         save();
         const all = L.sets.slice(0, n).length === n && L.sets.slice(0, n).every((x) => x && x.done);
