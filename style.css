@@ -139,3 +139,7 @@ svg.i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentCol
 #rest .rb{display:flex;gap:8px}
 #rest button{border:0;border-radius:14px;padding:12px 15px;background:#2c2c3d;color:#fff;font-weight:800}
 #rest button[data-a=skip]{background:linear-gradient(135deg,var(--c1),var(--c2))}
+
+.syncpill{display:block;margin:10px 2px 0;text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:9px;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.codein{display:block;width:100%;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:700;text-align:center;letter-spacing:1px}
+.codein:focus{outline:2px solid var(--c1);border-color:transparent}

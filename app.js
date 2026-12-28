@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "3.0";
+  const VERSION = "4.0";
   const PROFILES = {
     martina: { name: "Martina", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenza", a: "#7c5cff", b: "#22b8ff" }
@@ -23,7 +23,87 @@
     const base = { logs: {}, lastKg: {}, week: 1 };
     try { return Object.assign(base, JSON.parse(localStorage.getItem(stateKey()) || "{}")); } catch (e) { return base; }
   }
-  function save() { try { if (profile) localStorage.setItem(stateKey(), JSON.stringify(state)); } catch (e) {} }
+  function save(noPush) {
+    try { if (profile) localStorage.setItem(stateKey(), JSON.stringify(state)); } catch (e) {}
+    if (!noPush) schedulePush();
+  }
+  const touch = (L) => { L.t = Date.now(); };
+
+  /* ---------- sincronizzazione Firestore (REST) ---------- */
+  const SYNC_KEY = "wk6.sync";
+  let syncCode = "";
+  try { syncCode = (JSON.parse(localStorage.getItem(SYNC_KEY) || "{}").code || ""); } catch (e) {}
+  let syncStatus = "idle", pushTimer = null, pulling = false;
+  const FBC = () => window.FB || {};
+  const syncReady = () => !!(FBC().projectId && FBC().apiKey);
+  const syncOn = () => syncReady() && syncCode && profile && state;
+  function docUrl() {
+    return "https://firestore.googleapis.com/v1/projects/" + FBC().projectId + "/databases/(default)/documents/sync/" +
+      encodeURIComponent(syncCode + "-" + profile) + "?key=" + FBC().apiKey;
+  }
+  function setSyncStatus(s) {
+    syncStatus = s;
+    const el = document.getElementById("syncpill"); if (el) el.innerHTML = syncLabel();
+  }
+  function syncLabel() {
+    if (!syncReady()) return "☁ Sincronizzazione non configurata";
+    if (!syncCode) return "☁ Attiva la sincronizzazione";
+    return { idle: "☁ Sincronizzato", sync: "☁ Sincronizzo…", ok: "☁ Sincronizzato", err: "☁ Offline · riprovo più tardi" }[syncStatus] || "☁";
+  }
+  function schedulePush() {
+    if (!syncOn()) return;
+    clearTimeout(pushTimer); pushTimer = setTimeout(push, 1200);
+  }
+  async function push() {
+    if (!syncOn()) return;
+    try {
+      setSyncStatus("sync");
+      const body = { fields: { data: { stringValue: JSON.stringify(state) }, updated: { integerValue: String(Date.now()) } } };
+      const r = await fetch(docUrl() + "&updateMask.fieldPaths=data&updateMask.fieldPaths=updated", {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      setSyncStatus(r.ok ? "ok" : "err");
+    } catch (e) { setSyncStatus("err"); }
+  }
+  function mergeRemote(rem) {
+    const ra = Math.max(state.resetAt || 0, rem.resetAt || 0);
+    state.resetAt = ra;
+    const out = {};
+    const keys = new Set(Object.keys(state.logs).concat(Object.keys(rem.logs || {})));
+    keys.forEach((k) => {
+      const l = state.logs[k], r = (rem.logs || {})[k];
+      const pick = !l ? r : !r ? l : ((r.t || 0) > (l.t || 0) ? r : l);
+      if ((pick.t || 0) > ra || (!ra && pick)) out[k] = pick;
+    });
+    state.logs = out;
+    state.lastKg = Object.assign({}, rem.lastKg || {}, state.lastKg || {});
+  }
+  async function pull() {
+    if (!syncOn() || pulling) return; pulling = true;
+    try {
+      setSyncStatus("sync");
+      const r = await fetch(docUrl());
+      if (r.status === 404) { await push(); pulling = false; return; }
+      if (!r.ok) throw new Error("http " + r.status);
+      const d = await r.json();
+      const rem = JSON.parse((d.fields && d.fields.data && d.fields.data.stringValue) || "{}");
+      const before = JSON.stringify(state.logs);
+      mergeRemote(rem); save(true);
+      setSyncStatus("ok");
+      if (before !== JSON.stringify(state.logs)) { refreshView(); }
+      if (JSON.stringify(rem.logs || {}) !== JSON.stringify(state.logs) || (rem.resetAt || 0) !== (state.resetAt || 0)) await push();
+    } catch (e) { setSyncStatus("err"); }
+    pulling = false;
+  }
+  function refreshView() {
+    if (document.querySelector("input:focus") || document.querySelector(".ex.open")) return;
+    route(true);
+  }
+  function setSyncCode(c) {
+    syncCode = c; try { localStorage.setItem(SYNC_KEY, JSON.stringify({ code: c })); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+  window.addEventListener("online", pull);
+  setInterval(() => { if (!document.hidden) pull(); }, 45000);
   function setProfile(p) {
     profile = p; state = p ? loadState() : null;
     try { localStorage.setItem(META, JSON.stringify({ profile: p })); } catch (e) {}
@@ -135,7 +215,7 @@
     }).join("");
     $app.innerHTML = `<div class="pick"><h1>Chi si allena?</h1><p>Ogni profilo ha i suoi progressi e i suoi carichi.</p>${cards}
       <div class="foot">Versione ${VERSION}</div></div>`;
-    $app.querySelectorAll(".who").forEach((b) => b.onclick = () => { setProfile(b.dataset.p); location.hash = "#/"; renderHome(); });
+    $app.querySelectorAll(".who").forEach((b) => b.onclick = () => { setProfile(b.dataset.p); location.hash = "#/"; renderHome(); pull(); });
   }
 
   /* ---------- schermata: home ---------- */
@@ -163,6 +243,7 @@
         <div class="ring"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="34"/><circle class="pg" cx="40" cy="40" r="34" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div></div>
         <div class="row" style="margin-top:14px"><span style="font-size:13px;opacity:.9">${sessDone} esercizi completati su ${all}</span>
         <button class="swap" id="swap">${IC.swap} Cambia profilo</button></div></section>
+      <a class="syncpill" id="syncpill" href="#/sync">${syncLabel()}</a>
       <div class="sec">Settimana</div>
       <div class="weeks">${weeks}</div>
       <div class="tip"><b>Settimana ${w}</b><p>${WEEK_NOTES[w]}</p></div>
@@ -175,7 +256,7 @@
     });
     $app.querySelector("#swap").onclick = () => { location.hash = "#/profili"; };
     $app.querySelector("#reset").onclick = () => {
-      if (confirm("Cancellare progressi e carichi di " + P.name + "?")) { state = { logs: {}, lastKg: {}, week: 1 }; save(); renderHome(); }
+      if (confirm("Cancellare progressi e carichi di " + P.name + "?")) { state = { logs: {}, lastKg: {}, week: 1, resetAt: Date.now() }; save(); renderHome(); }
     };
   }
 
@@ -223,7 +304,7 @@
       card.classList.toggle("open", open);
       if (open && !built) { build(); built = true; }
     };
-    function setDone(v) { L.done = v; save(); card.classList.toggle("done", v); updateProgress(w, s); }
+    function setDone(v) { L.done = v; touch(L); save(); card.classList.toggle("done", v); updateProgress(w, s); }
     function build() { if (it.kind === "mob") buildMob(); else if (it.kind === "warmup") buildWarmup(); else buildReps(); }
 
     function doneButton() {
@@ -275,11 +356,11 @@
                 : `<div class="fld"><small>Rip. (${target})</small><input inputmode="numeric" class="rp" placeholder="${target}" value="${esc(S_.reps)}" aria-label="Ripetizioni serie ${k + 1}"></div>`}
           <button class="chk ${S_.done ? "on" : ""}" aria-label="Serie ${k + 1} completata">${IC.check}</button></div>`);
         const kg = row.querySelector(".kg"), rp = row.querySelector(".rp"), chk = row.querySelector(".chk"), go = row.querySelector(".go");
-        kg.oninput = () => { S_.kg = kg.value; save(); };
-        if (rp) rp.oninput = () => { S_.reps = rp.value; save(); };
-        if (go) go.onclick = () => startTimer(it.secs[w - 1], e.name, () => { S_.done = true; chk.classList.add("on"); afterCheck(); });
+        kg.oninput = () => { S_.kg = kg.value; touch(L); save(); };
+        if (rp) rp.oninput = () => { S_.reps = rp.value; touch(L); save(); };
+        if (go) go.onclick = () => startTimer(it.secs[w - 1], e.name, () => { S_.done = true; chk.classList.add("on"); touch(L); afterCheck(); });
         chk.onclick = () => {
-          S_.done = !S_.done; chk.classList.toggle("on", S_.done);
+          S_.done = !S_.done; touch(L); chk.classList.toggle("on", S_.done);
           if (S_.done) {
             if (S_.kg) state.lastKg[it.ex] = S_.kg;
             if (rp && !S_.reps) { S_.reps = String(it.reps[w - 1]); rp.value = S_.reps; }
@@ -300,15 +381,42 @@
   }
 
   /* ---------- routing ---------- */
-  function route() {
+  function renderSync() {
+    clearAnims(); stopTimer();
+    const P = PROFILES[profile];
+    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Indietro</a><h1>Sincronizzazione</h1><p>Profilo di ${P.name}</p></header>
+      <div class="tip"><b>Come funziona</b><p>Inserisci lo stesso codice su tutti i telefoni. I progressi di Martina e Lorenza restano separati, ma ognuna li ritrova su ogni telefono su cui inserisce il codice. Il codice è privato: non condividerlo con altri.</p></div>
+      ${syncReady() ? `<div class="tip"><b>Codice di sincronizzazione</b>
+        <input id="code" class="codein" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="almeno 8 caratteri (lettere e numeri)" value="${esc(syncCode)}">
+        <button class="btn" id="savecode">Salva e sincronizza</button>
+        <button class="btn ghost" id="gen">Genera un codice casuale</button>
+        <p id="smsg" class="muted"></p></div>` : `<div class="tip"><b>Non ancora attiva</b><p>La sincronizzazione online non è ancora configurata.</p></div>`}
+      <div class="foot">Versione ${VERSION}</div>`;
+    const inp = $app.querySelector("#code"); if (!inp) return;
+    const msg = $app.querySelector("#smsg");
+    $app.querySelector("#gen").onclick = () => {
+      const c = Array.from(crypto.getRandomValues(new Uint8Array(10))).map((n) => "abcdefghjkmnpqrstuvwxyz23456789"[n % 31]).join("");
+      inp.value = c; msg.textContent = "Annota questo codice: ti servirà sull'altro telefono.";
+    };
+    $app.querySelector("#savecode").onclick = async () => {
+      const c = inp.value.trim().toLowerCase();
+      if (!/^[a-z0-9]{8,40}$/.test(c)) { msg.textContent = "Il codice deve avere almeno 8 caratteri, solo lettere e numeri."; return; }
+      setSyncCode(c); msg.textContent = "Sincronizzo…"; await pull();
+      msg.textContent = syncStatus === "ok" ? "Fatto: i dati sono sincronizzati." : "Non riesco a collegarmi. Controlla la connessione e riprova.";
+    };
+  }
+
+  function route(keepScroll) {
     const hash = location.hash;
+    if (hash === "#/sync" && profile) { renderSync(); window.scrollTo(0, 0); return; }
     if (hash === "#/profili" || !profile) { renderPicker(); window.scrollTo(0, 0); return; }
     const m = hash.match(/^#\/w\/(\d)\/([AB])$/);
     if (m) renderWorkout(+m[1], m[2]); else renderHome();
-    window.scrollTo(0, 0);
+    if (keepScroll !== true) window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => route());
   route();
+  pull();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});

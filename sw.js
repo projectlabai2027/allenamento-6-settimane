@@ -1,6 +1,6 @@
 // Service worker: cache-first per funzionare offline in palestra
-const CACHE = "wk6-v3";
-const FILES = ["./", "index.html", "style.css", "data.js", "app.js", "manifest.webmanifest",
+const CACHE = "wk6-v4";
+const FILES = ["./", "index.html", "style.css", "data.js", "config.js", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const IMGS = {
   calci:3, gatto:2, seduta:3, squat:3, affondo_basso:2, crunch:3, spalle:4, apertura:3, wall:3, swing:3,
