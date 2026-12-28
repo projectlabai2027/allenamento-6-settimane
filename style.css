@@ -218,3 +218,20 @@ svg.i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentCol
 #rest button.pri,#rest button[data-a=skip],#rest button[data-a=done]{background:linear-gradient(135deg,var(--c1),var(--c2))}
 #rest button[data-a=cancel]{padding:12px 11px}
 @media (max-width:380px){#rest .rl em{max-width:130px}#rest span{font-size:30px}#rest .rb button{padding:11px 9px;font-size:14px}}
+
+/* ---------- v7 ---------- */
+.mwrap{margin:2px 0 14px}
+.mwrap .anim{margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.anim .cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(12,12,22,.78);color:#fff;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:700;text-align:center;line-height:1.25;backdrop-filter:blur(6px);min-height:38px;display:grid;place-items:center}
+.mmeta{margin-top:10px;display:grid;gap:8px}
+.mus{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mus b{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-right:2px}
+.mus i{font-style:normal;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(255,61,90,.14);color:#ff4d6a}
+.yt{display:block;text-align:center;padding:11px;border-radius:14px;background:var(--soft);color:var(--c1);font-weight:700;font-size:14px}
+.err{background:rgba(245,165,36,.13);border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0}
+.coachbtn{background:linear-gradient(135deg,#ff3d5a,#ff8a3d)!important;margin-bottom:6px}
+.coach{position:fixed;inset:0;z-index:80;background:rgba(8,8,16,.88);display:grid;place-items:center;padding:20px;backdrop-filter:blur(5px)}
+.cc2{background:var(--card);border-radius:30px;padding:26px 22px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.cc2 small{color:var(--muted);font-weight:700;font-size:13px;display:block}
+.cc2 .big{font-size:84px;font-weight:900;letter-spacing:-3px;line-height:1.05;margin:10px 0 4px;background:linear-gradient(135deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cc2 .cm{min-height:44px;font-weight:700;margin-bottom:14px;font-size:16px}

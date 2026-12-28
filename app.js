@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "6.2";
+  const VERSION = "7.0";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -168,27 +168,35 @@
   /* ---------- animazioni (figura animata) ---------- */
   function clearAnims() { Rig.stopAll(); }
   function animEl(id) {
-    const box = h(`<div class="anim"></div>`);
+    const wrap = h('<div class="mwrap"></div>');
+    const box = h('<div class="anim"></div>');
     Rig.mount(box, id);
     box.setAttribute("role", "img"); box.setAttribute("aria-label", "Animazione: " + EX[id].name);
-    return box;
+    wrap.appendChild(box);
+    const mus = Rig.muscles(id);
+    const q = encodeURIComponent(EX[id].name + " esecuzione corretta tutorial");
+    wrap.appendChild(h('<div class="mmeta">' + (mus.length ? '<div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div>" : "") +
+      '<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '">▶ Guarda un trainer reale su YouTube</a></div>'));
+    return wrap;
   }
   function thumbHTML(id, n) { return `<span class="thumb">${Rig.thumb(id)}<b class="n">${n}</b></span>`; }
 
   /* ---------- voce motivazionale ---------- */
   const MOT = {
-    start: ["Si parte, {n}! Concentrati sul movimento.", "Respira e controlla ogni ripetizione.", "Dai {n}, ce la puoi fare!"],
-    hold: ["Tieni duro, {n}! Addome in tensione.", "Respira e resta stabile: ci sei!"],
-    mob: ["Muoviti con calma, senti i muscoli che si scaldano.", "Respira profondamente e vai con fluidità."],
-    half: ["Metà strada: continua così!", "Stai andando benissimo, {n}."],
-    last: ["Ultimi secondi, non mollare!", "Ancora poco, dai che ci sei!"],
-    end: ["Ottimo lavoro, {n}!", "Fatto! Un passo avanti verso il tuo obiettivo."],
-    rest: ["Recupera e respira profondamente.", "Scuoti le braccia e rilassa le spalle.", "Bevi un sorso d'acqua se ti serve."],
-    rest10: ["Dieci secondi: preparati alla prossima serie."],
-    restEnd: ["Si riparte, {n}! Concentrazione.", "Tocca a te!"],
-    set: ["Serie completata!", "Ottimo, {n}!", "Così si fa!", "Bel lavoro!"],
-    ex: ["Esercizio completato, grande {n}!", "Un altro esercizio in archivio. Continua così!"],
-    done: ["Allenamento completato! Grande lavoro, {n}!"]
+    greet: ["Oggi si lavora, {n}! Riscaldati bene, poi dai tutto quello che hai.", "Eccoci, {n}! Ogni ripetizione ti avvicina al tuo obiettivo.", "Pronto a spaccare tutto, {n}? Si parte!"],
+    start: ["Si parte, {n}! Concentrati sul movimento.", "Respira e controlla ogni ripetizione.", "Dai {n}, ce la puoi fare!", "Questo è il tuo momento, {n}. Spingi!", "Testa sul movimento, corpo forte. Via!"],
+    hold: ["Tieni duro, {n}! Addome in tensione.", "Respira e resta stabile: ci sei!", "Sei più forte di quello che pensi!", "Non pensare al tempo, pensa alla forma."],
+    holdcue: ["Respira, non trattenere il fiato.", "Spalle lontane dalle orecchie.", "Stringi i glutei, addome dentro.", "Ancora, ancora! Stai andando alla grande.", "Tieni la posizione, ce la fai!", "Ogni secondo ti rende più forte."],
+    mob: ["Muoviti con calma, senti i muscoli che si scaldano.", "Respira profondamente e vai con fluidità.", "Più ampio a ogni movimento, senza forzare."],
+    half: ["Metà strada: continua così!", "Stai andando benissimo, {n}.", "Sei già a metà! Non fermarti adesso."],
+    last: ["Ultimi secondi, non mollare!", "Ancora poco, dai che ci sei!", "Dai, dai, dai! Finisci forte!"],
+    end: ["Ottimo lavoro, {n}!", "Fatto! Un passo avanti verso il tuo obiettivo.", "Bravissimo, {n}! Sei una macchina!"],
+    rest: ["Recupera e respira profondamente.", "Scuoti le braccia e rilassa le spalle.", "Bevi un sorso d'acqua se ti serve.", "Respira: inspira dal naso, espira dalla bocca."],
+    rest10: ["Dieci secondi: preparati alla prossima serie.", "Tra poco si riparte. Posizionati bene!"],
+    restEnd: ["Si riparte, {n}! Concentrazione.", "Tocca a te! Fai vedere di cosa sei capace.", "Via! Questa serie è tua."],
+    set: ["Serie completata! Grande!", "Ottimo, {n}!", "Così si fa!", "Bel lavoro! Un'altra in archivio.", "Che forza, {n}! Continua così."],
+    ex: ["Esercizio completato, grande {n}!", "Un altro esercizio in archivio. Sei inarrestabile!", "Perfetto! Questo era per il tuo obiettivo."],
+    done: ["Allenamento completato! Sei stato fantastico, {n}. Orgoglioso del tuo impegno!", "Missione compiuta, {n}! Oggi hai vinto contro la pigrizia."]
   };
   const pick = (k) => { const a = MOT[k]; return a[Math.floor(Math.random() * a.length)].replace("{n}", (PROFILES[profile] || PROFILES.martina).name); };
   let toastT = null;
@@ -196,8 +204,9 @@
     if (!opts.voice || !("speechSynthesis" in window)) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = "it-IT"; u.rate = 1.02; u.pitch = 1;
-      const v = speechSynthesis.getVoices().find((x) => /^it/i.test(x.lang)); if (v) u.voice = v;
+      const u = new SpeechSynthesisUtterance(text); u.lang = "it-IT"; u.rate = 1.06; u.pitch = 1.12; u.volume = 1;
+      const vs = speechSynthesis.getVoices().filter((x) => /^it/i.test(x.lang));
+      const v = vs.find((x) => /google|premium|enhanced|natural/i.test(x.name)) || vs[0]; if (v) u.voice = v;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -239,6 +248,8 @@
     }
     if (t.kind === "rest") { if (left <= 10 && t.total > 20 && !t.f.r10) { t.f.r10 = 1; setTimerMsg(pick("rest10")); } }
     else {
+      const el = t.total - left;
+      if (el > 0 && el % 10 === 0 && left > 6 && t.f.cue !== el) { t.f.cue = el; setTimerMsg(pick(t.kind === "mob" ? "mob" : "holdcue")); }
       if (left <= t.total / 2 && t.total >= 40 && !t.f.half) { t.f.half = 1; setTimerMsg(pick("half")); }
       if (left <= 5 && t.total >= 20 && !t.f.last) { t.f.last = 1; setTimerMsg(pick("last")); }
     }
@@ -448,8 +459,10 @@
   }
 
   /* ---------- schermata: allenamento ---------- */
+  const greeted = new Set();
   function renderWorkout(w, s) {
-    clearAnims(); stopTimer();
+    clearAnims(); stopTimer(); stopCoach();
+    if (!greeted.has(profile + w + s)) { greeted.add(profile + w + s); toast(pick("greet")); }
     const S = SESS(s);
     $app.innerHTML = `
       <header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a>
@@ -543,6 +556,7 @@
         const sub = h(`<div class="sub"><h4>${k + 1}. ${esc(e.name)} <em>${esc(e.alt)}</em></h4>
           <div class="media" style="margin-top:10px"></div><p>${esc(e.how)}</p>
           <ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          ${e.err ? `<p class="err">⚠ <b>Errore comune:</b> ${esc(e.err)}</p>` : ""}
           <span class="chip">⏱ ${e.secs} secondi</span></div>`);
         sub.querySelector(".media").appendChild(animEl(id));
         body.appendChild(sub);
@@ -562,10 +576,21 @@
       body.appendChild(h(`<div class="lbl">Come si esegue</div>`));
       body.appendChild(h(`<p class="how">${esc(e.how)}</p>`));
       body.appendChild(h(`<ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`));
+      if (e.err) body.appendChild(h(`<p class="err">⚠ <b>Errore comune:</b> ${esc(e.err)}</p>`));
       if (it.tempo) body.appendChild(h(`<p class="muted"><b>Tempo ${at(it.tempo, w)}:</b> ${esc(tempoText(at(it.tempo, w)))}</p>`));
       if (it.note) body.appendChild(h(`<p class="muted"><b>Nota:</b> ${esc(it.note)}</p>`));
       if (it.assumed) body.appendChild(h(`<p class="muted">Nel video questo esercizio non era visibile: è un'ipotesi.</p>`));
       const n = at(it.sets, w), isT = it.kind === "time", rest = at(it.rest, w);
+      const rowsData = [];
+      if (!isT) {
+        const cb = h('<button class="btn coachbtn">🎧 Fai la prossima serie con il coach</button>');
+        cb.onclick = () => {
+          const k = rowsData.findIndex((x) => !x.S_.done);
+          if (k < 0) { toast("Hai già completato tutte le serie, grande!"); return; }
+          coachSet({ name: e.name, reps: at(it.reps, w), tempo: it.tempo ? at(it.tempo, w) : null, set: k + 1, of: n, side: it.side, onDone: () => { if (!rowsData[k].S_.done) rowsData[k].chk.click(); } });
+        };
+        body.appendChild(cb);
+      }
       body.appendChild(h(`<div class="lbl">Serie${it.side ? " (ripetizioni per lato)" : ""}</div>`));
       const tbl = h(`<div class="sets"></div>`);
       for (let k = 0; k < n; k++) {
@@ -592,6 +617,7 @@
           }
           afterCheck();
         };
+        rowsData.push({ S_, chk });
         tbl.appendChild(row);
       }
       body.appendChild(tbl);
@@ -603,6 +629,54 @@
     }
     return card;
   }
+  /* ---------- serie guidata dal coach (conta le ripetizioni a voce) ---------- */
+  let coach = null;
+  function stopCoach(finished) {
+    if (!coach) return;
+    clearTimeout(coach.t); const c = coach; coach = null;
+    if ("speechSynthesis" in window && !finished) speechSynthesis.cancel();
+    if (c.el) c.el.remove();
+  }
+  function coachSet(o) {
+    stopCoach(); stopTimer();
+    const per = o.tempo ? String(o.tempo).split("-").reduce((s, x) => s + (+x || 0), 0) : 4;
+    const el = h(`<div class="coach"><div class="cc2"><small>${esc(o.name)} · serie ${o.set} di ${o.of}${o.side ? " (per lato)" : ""}</small>
+      <div class="big" id="cn">3</div><div class="cm" id="cm">Preparati…</div>
+      <div class="pg-bar"><span id="cp" style="width:0"></span></div>
+      <button class="btn ghost" id="cs">Ferma</button></div></div>`);
+    document.body.appendChild(el);
+    coach = { el, t: 0 };
+    const $n = el.querySelector("#cn"), $m = el.querySelector("#cm"), $p = el.querySelector("#cp");
+    el.querySelector("#cs").onclick = () => stopCoach();
+    const name = (PROFILES[profile] || PROFILES.martina).name;
+    const cues = {};
+    cues[1] = "Controlla il movimento!";
+    if (o.reps >= 6) cues[Math.round(o.reps / 2)] = "Metà serie! Tieni il ritmo e respira.";
+    if (o.reps >= 8) cues[o.reps - 3] = "Ultime tre, non mollare!";
+    if (o.reps >= 4) cues[o.reps - 1] = "Ancora una! Spingi, dai!";
+    cues[o.reps] = "Fatto! Che serie, " + name + "!";
+    let count = 3;
+    const countdown = () => {
+      if (!coach) return;
+      if (count > 0) { $n.textContent = String(count); say(["", "uno", "due", "tre"][count]); count--; coach.t = setTimeout(countdown, 1000); return; }
+      $n.textContent = "VIA!"; $m.textContent = "Si parte, " + name + "!"; say("Via, " + name + "! Si parte.");
+      coach.t = setTimeout(() => rep(0), 1400);
+    };
+    const rep = (done) => {
+      if (!coach) return;
+      const n = done + 1; $n.textContent = n + "/" + o.reps; $p.style.width = (n / o.reps) * 100 + "%";
+      coach.t = setTimeout(() => {
+        if (!coach) return;
+        say(String(n) + (cues[n] ? ". " + cues[n] : ""));
+        $m.textContent = cues[n] || "Respira e controlla";
+        if (n >= o.reps) { coach.t = setTimeout(() => { const f = o.onDone; stopCoach(true); beep(); if (f) f(); }, 1800); return; }
+        rep(n);
+      }, per * 1000);
+    };
+    say("Pronto? Tre, due, uno."); $m.textContent = "Posizionati: " + (o.tempo ? "tempo " + o.tempo : "ritmo controllato");
+    coach.t = setTimeout(countdown, 1200);
+  }
+
   function tempoText(t) {
     const p = String(t).split("-");
     return `${p[0]} secondi in discesa, ${p[1]} di pausa in basso, ${p[2]} in salita.`;

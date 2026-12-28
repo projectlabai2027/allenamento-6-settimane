@@ -295,6 +295,10 @@ const GUIDE_COMMON = [
     "**4 × 8** significa 4 serie da 8 ripetizioni. Dopo ogni serie segna la spunta: parte il timer del recupero.",
     "Il **recupero** è il tempo di pausa tra una serie e l'altra. Se ti serve un po' di più, usa il pulsante «+15s».",
     "Il **tempo** (es. 3-1-1) indica i secondi di discesa, pausa in basso e salita. Esempio: 3 secondi per scendere, 1 di pausa, 1 per risalire."] },
+  { t: "Animazioni, muscoli e coach", p: [
+    "Ogni esercizio ha un'animazione che mostra il movimento passo per passo, con una didascalia che cambia a ogni fase e i muscoli che lavorano evidenziati in rosso. Non è un video di una persona vera: per vedere un trainer reale usa il pulsante «Guarda un trainer reale su YouTube».",
+    "Nel riquadro di ogni esercizio principale trovi **«Fai la prossima serie con il coach»**: il coach conta le ripetizioni a voce, ti dà il ritmo giusto (rispettando il tempo del piano) e ti incoraggia a metà serie e nelle ultime ripetizioni. A fine serie segna la serie come fatta e fa partire il recupero.",
+    "Dal menu ⚙ puoi attivare o spegnere la **voce motivazionale**. Su alcuni telefoni la voce parte solo dopo che hai toccato lo schermo almeno una volta."] },
   { t: "Quanto peso usare", p: [
     "Scegli un carico con cui chiudi tutte le serie lasciando 2 ripetizioni «di scorta» (non devi arrivare al cedimento). Se le ripetizioni previste sono tutte facili, la volta dopo aumenta il carico di 1–2 kg o rallenta il movimento.",
     "I kg che inserisci vengono ricordati per la volta successiva."] },
@@ -328,3 +332,38 @@ const GUIDE_BY = {
       "Se un esercizio è ancora troppo facile, passa alla versione a un solo arto (es. hip thrust su una gamba) o aggiungi una pausa di 2 secondi nel punto più difficile."] }
   ]
 };
+
+/* ---------- errori comuni (come un trainer che corregge) ---------- */
+const ERRORS = {
+  calci: "Inarcare la schiena per spingere la gamba più in alto.",
+  gatto: "Muoversi a scatti invece di far scorrere la colonna vertebra dopo vertebra.",
+  seduta: "Staccare i piedi da terra o curvare la schiena.",
+  squat: "Sollevare i talloni o far cadere le ginocchia verso l'interno.",
+  affondo_basso: "Ruotare dalla zona lombare invece che dal torace.",
+  crunch: "Tirare il collo con le mani invece di sollevare con l'addome.",
+  spalle: "Alzare le spalle verso le orecchie.",
+  apertura: "Inarcare la schiena quando le braccia salgono.",
+  wall: "Staccare i gomiti dal muro o inarcare la zona lombare.",
+  swing: "Irrigidire le ginocchia e usare lo slancio del busto.",
+  wgs: "Far crollare il bacino o la gamba posteriore.",
+  bridge: "Spingere con la zona lombare invece che con i glutei.",
+  plank: "Lasciar cadere il bacino o alzarlo troppo.",
+  kas: "Inarcare la schiena senza spingere sui talloni.",
+  rem_panca: "Ruotare il busto per aiutarsi nella trazione.",
+  stacchi_a: "Arrotondare la schiena o ruotare il bacino.",
+  press: "Inarcare la schiena spingendo il peso sopra la testa.",
+  kick: "Inarcare la zona lombare per portare la gamba più in alto.",
+  rem_gym: "Usare lo slancio del busto invece della schiena.",
+  stacchi_b: "Piegare troppo le ginocchia trasformando lo stacco in uno squat.",
+  affondi: "Perdere l'equilibrio spingendo il ginocchio oltre la punta del piede.",
+  french: "Aprire il gomito in fuori o muovere la spalla.",
+  alzate: "Alzare i manubri sopra le spalle usando lo slancio.",
+  deadbug: "Staccare la zona lombare dal pavimento.",
+  goblet: "Far cadere le ginocchia all'interno o arrotondare la schiena.",
+  benchpress: "Allargare troppo i gomiti o rimbalzare il peso sul petto.",
+  curl: "Dondolare il busto per aiutarsi.",
+  bulgaro: "Lasciar cedere il ginocchio anteriore verso l'interno.",
+  pushup: "Far cadere il bacino o scendere con la testa avanti.",
+  hipthrust: "Inarcare la schiena in alto invece di spingere con i glutei."
+};
+Object.keys(ERRORS).forEach((id) => { if (EX[id]) EX[id].err = ERRORS[id]; });

@@ -33,7 +33,7 @@
   const ease = (t) => t * t * (3 - 2 * t);
 
   /* ---------- posa base e risoluzione ---------- */
-  const BASE = { hip: [120, 160], lean: 0, nod: 0, arch: 0, lN: [122, 262], lF: [118, 262], kN: -1, kF: -1, aNr: [0, 64], aFr: [0, 64], eN: 1, eF: 1, fN: 0, fF: 0 };
+  const BASE = { face: 1, hip: [120, 160], lean: 0, nod: 0, arch: 0, lN: [122, 262], lF: [118, 262], kN: -1, kF: -1, aNr: [0, 64], aFr: [0, 64], eN: 1, eF: 1, fN: 0, fF: 0 };
   const B = (o) => Object.assign({}, BASE, o || {});
   const BF = (o) => Object.assign({}, BASE, { lN: [132, 262], lF: [108, 262], kN: -1, kF: 1, aNr: [6, 64], aFr: [-6, 64], eN: -1, eF: 1 }, o || {});
 
@@ -47,7 +47,7 @@
       hip: p.hip, lean: p.lean, nod: p.nod, arch: p.arch, sh, shN, shF, hipN, hipF,
       wrN: p.aN || [shN[0] + p.aNr[0], shN[1] + p.aNr[1]], wrF: p.aF || [shF[0] + p.aFr[0], shF[1] + p.aFr[1]],
       akN: p.lN || [hipN[0] + p.lNr[0], hipN[1] + p.lNr[1]], akF: p.lF || [hipF[0] + p.lFr[0], hipF[1] + p.lFr[1]],
-      fN: p.fN, fF: p.fF, kN: p.kN, kF: p.kF, eN: p.eN, eF: p.eF
+      fN: p.fN, fF: p.fF, kN: p.kN, kF: p.kF, eN: p.eN, eF: p.eF, face: p.face
     };
   }
   function mix(a, b, t) {
@@ -55,25 +55,60 @@
     for (const k in a) {
       const va = a[k], vb = b[k];
       if (Array.isArray(va)) o[k] = va.map((x, i) => x + (vb[i] - x) * t);
-      else if (typeof va === "number" && (k === "kN" || k === "kF" || k === "eN" || k === "eF")) o[k] = va;
+      else if (typeof va === "number" && (k === "kN" || k === "kF" || k === "eN" || k === "eF" || k === "face")) o[k] = va;
       else if (typeof va === "number") o[k] = va + (vb - va) * t;
       else o[k] = va;
     }
     return o;
   }
 
-  /* ---------- disegno ---------- */
+  /* ---------- disegno (figura realistica) ---------- */
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const unit = (a) => { const d = Math.hypot(a[0], a[1]) || 1; return [a[0] / d, a[1] / d]; };
+  const lerpN = (a, b, t) => a + (b - a) * t;
   const ln = (p, q, w, col, op) => `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke-width="${w}" stroke-linecap="round" style="stroke:${col}"${op ? ` opacity="${op}"` : ""}/>`;
   const circ = (p, r, col) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" style="fill:${col}"/>`;
 
-  function shoe(a, ang, pal, far) {
-    const c = Math.cos(ang * RAD), s = Math.sin(ang * RAD);
-    const h = [a[0] - 5 * c, a[1] - 5 * s + 3], t = [a[0] + 20 * c, a[1] + 20 * s + 3];
-    return ln(h, t, 9, pal.shoe, far ? 0.88 : 0) + ln([h[0], h[1] + 4], [t[0], t[1] + 4], 2, "#b8bccc", far ? 0.8 : 0);
+  const PL = {
+    f: { skin: "#f1c4a0", skin2: "#dca682", skin3: "#c98f6c", hair: "#f4d05a", hair2: "#d9a21f", hair3: "#fbe596", top: "var(--c1)", top2: "var(--c2)", pants: "#232a49", pants2: "#191f38", shoe: "#fafafc", shoe2: "#d9dbe6", lip: "#c4605f" },
+    m: { skin: "#e2b08a", skin2: "#cf9a72", skin3: "#bb865f", hair: "#3a2a22", hair2: "#261b16", hair3: "#5a443a", top: "var(--c1)", top2: "var(--c2)", pants: "#3b4260", pants2: "#2b3149", shoe: "#f2f2f6", shoe2: "#d2d4e0", lip: "#b86a62" }
+  };
+
+  function smoothPath(pts) {
+    const n = pts.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let d = "M " + P(m(pts[n - 1], pts[0]));
+    for (let i = 0; i < n; i++) d += " Q " + P(pts[i]) + " " + P(m(pts[i], pts[(i + 1) % n]));
+    return d + " Z";
   }
-  function db(p, kind) {
-    if (kind === "front") return `<rect x="${f1(p[0] - 13)}" y="${f1(p[1] - 9)}" width="7" height="18" rx="2.5" fill="#2c2c38"/><rect x="${f1(p[0] + 6)}" y="${f1(p[1] - 9)}" width="7" height="18" rx="2.5" fill="#2c2c38"/><rect x="${f1(p[0] - 7)}" y="${f1(p[1] - 2)}" width="14" height="4" fill="#9a9ab0"/>`;
-    return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="9.5" fill="#2c2c38"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3.6" fill="#9a9ab0"/>`;
+  const shape = (pts, col, extra) => `<path d="${smoothPath(pts)}" style="fill:${col}"${extra || ""}/>`;
+
+  function taper(p, q, r1, r2, col, hl) {
+    const u = unit(sub(q, p)), n = [-u[1], u[0]];
+    const A = add(p, mul(n, r1)), B = add(q, mul(n, r2)), C = sub(q, mul(n, r2)), D = sub(p, mul(n, r1));
+    let s = `<path d="M ${P(A)} L ${P(B)} L ${P(C)} L ${P(D)} Z" style="fill:${col}"/>` + circ(p, r1, col) + circ(q, r2, col);
+    if (hl) {
+      let hn = n; if (hn[1] > 0.15 || (Math.abs(hn[1]) <= 0.15 && hn[0] > 0)) hn = mul(n, -1);
+      s += `<line x1="${f1(p[0] + hn[0] * r1 * 0.45)}" y1="${f1(p[1] + hn[1] * r1 * 0.45)}" x2="${f1(q[0] + hn[0] * r2 * 0.45)}" y2="${f1(q[1] + hn[1] * r2 * 0.45)}" stroke-width="${f1(Math.max(1.6, r2 * 0.5))}" stroke-linecap="round" stroke="#fff" opacity=".2"/>`;
+    }
+    return s;
+  }
+
+  /* ---- scarpa ---- */
+  function shoeSVG(a, ang, pal, far) {
+    const c = Math.cos(ang * RAD), s = Math.sin(ang * RAD), dir = [c, s], nr = [-s, c];
+    const heel = add(a, add(mul(dir, -6.5), mul(nr, 1.5))), toe = add(a, add(mul(dir, 21), mul(nr, 2)));
+    const upper = far ? pal.shoe2 : pal.shoe;
+    let o = taper(heel, toe, 6, 4.3, upper, false);
+    o += ln(add(heel, mul(nr, 5.3)), add(toe, mul(nr, 4.5)), 3.6, far ? "#a9acc0" : "#c9cce0");
+    o += ln(add(a, add(mul(dir, 1), mul(nr, -1))), add(a, add(mul(dir, 11), mul(nr, 1.5))), 2.2, "var(--c1)");
+    o += ln(add(a, add(mul(dir, 6), mul(nr, -3.5))), add(a, add(mul(dir, 13), mul(nr, -1.5))), 1.1, "#9ea2b8");
+    return o;
+  }
+
+  function dumbbell(p, kind) {
+    if (kind === "front") return `<rect x="${f1(p[0] - 13)}" y="${f1(p[1] - 9)}" width="7" height="18" rx="2.5" fill="#262631"/><rect x="${f1(p[0] + 6)}" y="${f1(p[1] - 9)}" width="7" height="18" rx="2.5" fill="#262631"/><rect x="${f1(p[0] - 7)}" y="${f1(p[1] - 2)}" width="14" height="4" rx="1.5" fill="#a5a7b8"/>`;
+    return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="9.6" fill="#262631"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="6.6" fill="#33333f"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3" fill="#a5a7b8"/>`;
   }
 
   function propsSVG(list) {
@@ -81,107 +116,227 @@
     (list || []).forEach((o) => {
       if (o.t === "bench") {
         const h = o.h || 14;
-        s += `<rect x="${o.x + 8}" y="${o.y + h - 2}" width="8" height="${FLOOR - o.y - h + 2}" rx="2" fill="#30333f"/><rect x="${o.x + o.w - 16}" y="${o.y + h - 2}" width="8" height="${FLOOR - o.y - h + 2}" rx="2" fill="#30333f"/>`;
-        s += `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${h}" rx="6" fill="#4a5066"/><rect x="${o.x + 4}" y="${o.y + 2}" width="${o.w - 8}" height="3" rx="1.5" fill="#6a7190"/>`;
+        s += `<rect x="${o.x + 8}" y="${o.y + h - 2}" width="8" height="${FLOOR - o.y - h + 2}" rx="2" fill="#262935"/><rect x="${o.x + o.w - 16}" y="${o.y + h - 2}" width="8" height="${FLOOR - o.y - h + 2}" rx="2" fill="#262935"/>`;
+        s += `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${h}" rx="6" fill="#3c4157"/><rect x="${o.x + 4}" y="${o.y + 2}" width="${o.w - 8}" height="3.4" rx="1.7" fill="#6d7497"/>`;
       } else if (o.t === "sofa") {
-        s += `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${FLOOR - o.y}" rx="14" fill="#8c3254"/><rect x="${o.x}" y="${o.y}" width="${o.w}" height="10" rx="5" fill="#a64468"/>`;
+        s += `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${FLOOR - o.y}" rx="14" fill="#7d2b4b"/><rect x="${o.x}" y="${o.y}" width="${o.w}" height="11" rx="5.5" fill="#9b4066"/>`;
       } else if (o.t === "chair") {
-        s += `<rect x="${o.x}" y="${o.y}" width="9" height="${FLOOR - o.y}" rx="3" fill="#3a3d4d"/><rect x="${o.x - 26}" y="${o.y + 52}" width="35" height="8" rx="3" fill="#3a3d4d"/><rect x="${o.x - 26}" y="${o.y + 52}" width="6" height="${FLOOR - o.y - 52}" rx="2" fill="#3a3d4d"/>`;
+        s += `<rect x="${o.x}" y="${o.y}" width="9" height="${FLOOR - o.y}" rx="3" fill="#2f3342"/><rect x="${o.x - 26}" y="${o.y + 52}" width="35" height="8" rx="3" fill="#2f3342"/><rect x="${o.x - 26}" y="${o.y + 52}" width="6" height="${FLOOR - o.y - 52}" rx="2" fill="#2f3342"/>`;
       } else if (o.t === "mat") {
-        s += `<rect x="${o.x}" y="${FLOOR - 3}" width="${o.w}" height="6" rx="3" fill="#6f58c9"/>`;
+        s += `<rect x="${o.x}" y="${FLOOR - 3}" width="${o.w}" height="7" rx="3.5" fill="#6f58c9"/><rect x="${o.x + 3}" y="${FLOOR - 3}" width="${o.w - 6}" height="2" rx="1" fill="#9a88e6" opacity=".8"/>`;
       }
     });
     return s;
   }
-
   function wallBars() {
-    let s = `<rect x="52" y="40" width="136" height="230" fill="#e2e5ee"/>`;
-    s += `<rect x="52" y="40" width="7" height="230" fill="#c99a63"/><rect x="181" y="40" width="7" height="230" fill="#c99a63"/><rect x="116" y="40" width="7" height="230" fill="#c99a63"/>`;
-    for (let y = 52; y < 270; y += 15) s += `<rect x="52" y="${y}" width="136" height="4" rx="2" fill="#d9ad76"/>`;
+    let s = `<rect x="52" y="40" width="136" height="230" fill="#dfe2ec"/>`;
+    s += `<rect x="52" y="40" width="7" height="230" fill="#b98550"/><rect x="181" y="40" width="7" height="230" fill="#b98550"/><rect x="116" y="40" width="7" height="230" fill="#b98550"/>`;
+    for (let y = 52; y < 270; y += 15) s += `<rect x="52" y="${y}" width="136" height="4" rx="2" fill="#d6a46a"/><rect x="52" y="${y}" width="136" height="1.5" rx=".7" fill="#ecc592"/>`;
     return s;
   }
 
-  function head(c, dirAng, who, view, pal) {
-    const a = dirAng * RAD, hd = [Math.sin(a), -Math.cos(a)], fc = [Math.cos(a), Math.sin(a)];
+  /* ---- raggi corpo (in funzione della posizione 0..1 lungo il busto) ---- */
+  const TS = [0, 0.15, 0.3, 0.5, 0.72, 0.9, 1];
+  const TB = {
+    f: { b: [13, 11.5, 10.5, 12, 14, 12, 8], f: [12.5, 10.5, 10.5, 13.5, 18.5, 12, 8], bf: [17, 15, 12.5, 15, 18, 22, 12], },
+    m: { b: [14, 13, 13, 15, 17.5, 14.5, 10], f: [13.5, 12.5, 13, 15.5, 18.5, 14.5, 10], bf: [17.5, 16, 15, 18.5, 21.5, 24, 13] }
+  };
+  function interp(arr, s) {
+    for (let i = 0; i < TS.length - 1; i++) if (s <= TS[i + 1]) return lerpN(arr[i], arr[i + 1], (s - TS[i]) / (TS[i + 1] - TS[i]));
+    return arr[arr.length - 1];
+  }
+  function axisPt(r, s) {
+    const n = [Math.cos(r.lean * RAD), Math.sin(r.lean * RAD)];
+    const ctrl = [(r.hip[0] + r.sh[0]) / 2 + n[0] * r.arch, (r.hip[1] + r.sh[1]) / 2 + n[1] * r.arch];
+    const a = (1 - s) * (1 - s), b = 2 * (1 - s) * s, c = s * s;
+    return [a * r.hip[0] + b * ctrl[0] + c * r.sh[0], a * r.hip[1] + b * ctrl[1] + c * r.sh[1]];
+  }
+  function bodyPoly(r, who, view, s0, s1, face, grow) {
+    const n = [Math.cos(r.lean * RAD), Math.sin(r.lean * RAD)], T = TB[who], g = grow || 0;
+    const sts = []; const k = 5; for (let i = 0; i <= k; i++) sts.push(s0 + ((s1 - s0) * i) / k);
+    const A = [], Bk = [];
+    sts.forEach((s) => {
+      const c = axisPt(r, s);
+      if (view === "front") { const w = interp(T.bf, s) + g; A.push(add(c, mul([n[0], n[1]], w))); Bk.push(sub(c, mul(n, w))); }
+      else { const fr = interp(T.f, s) + g, bk = interp(T.b, s) + g; A.push(add(c, mul(n, face * fr))); Bk.push(sub(c, mul(n, face * bk))); }
+    });
+    return A.concat(Bk.reverse());
+  }
+
+  /* ---- testa ---- */
+  function headSide(c, ang, face, who, pal) {
+    const a = ang * RAD, hd = [Math.sin(a), -Math.cos(a)], fc = mul([Math.cos(a), Math.sin(a)], face);
+    const p = (x, y) => add(c, add(mul(fc, x), mul(hd, y)));
     let s = "";
-    if (view === "front") {
-      if (who === "f") s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1] + 2)}" rx="19" ry="21" style="fill:${pal.hair}"/><rect x="${f1(c[0] - 21)}" y="${f1(c[1] - 2)}" width="10" height="46" rx="5" style="fill:${pal.hair}"/><rect x="${f1(c[0] + 11)}" y="${f1(c[1] - 2)}" width="10" height="46" rx="5" style="fill:${pal.hair}"/>`;
-      else s += `<circle cx="${f1(c[0])}" cy="${f1(c[1] - 2)}" r="17.5" style="fill:${pal.hair}"/>`;
-      s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1] + 1)}" rx="14" ry="15.5" style="fill:${pal.skin}"/>`;
-      s += `<path d="M ${f1(c[0] - 15)} ${f1(c[1] - 3)} Q ${f1(c[0])} ${f1(c[1] - 24)} ${f1(c[0] + 15)} ${f1(c[1] - 3)} Q ${f1(c[0])} ${f1(c[1] - 10)} ${f1(c[0] - 15)} ${f1(c[1] - 3)} Z" style="fill:${pal.hair}"/>`;
-      s += circ([c[0] - 5, c[1] + 1], 1.7, "#2a2a35") + circ([c[0] + 5, c[1] + 1], 1.7, "#2a2a35");
-      return s;
-    }
-    // profilo
-    const back = [c[0] - fc[0] * 4 + hd[0] * 2, c[1] - fc[1] * 4 + hd[1] * 2];
     if (who === "f") {
-      const t0 = [c[0] - fc[0] * 13 + hd[0] * 4, c[1] - fc[1] * 13 + hd[1] * 4];
-      const t1 = [c[0] - fc[0] * 31 + hd[0] * 2, c[1] - fc[1] * 31 + 20];
-      const ctrl = [c[0] - fc[0] * 28 + hd[0] * 12, c[1] - fc[1] * 28 + hd[1] * 12];
-      s += `<path d="M ${P(t0)} Q ${P(ctrl)} ${P(t1)}" fill="none" stroke-width="9" stroke-linecap="round" style="stroke:${pal.hair2}"/>`;
+      const t0 = p(-12, 4), ctrl = [p(-26, 8)[0], Math.min(p(-26, 8)[1] + 6, FLOOR - 7)], t1 = [p(-24, -4)[0], Math.min(p(-24, -4)[1] + 20, FLOOR - 5)];
+      s += `<path d="M ${P(t0)} Q ${P(ctrl)} ${P(t1)}" fill="none" stroke-width="10" stroke-linecap="round" style="stroke:${pal.hair2}"/>`;
+      s += `<path d="M ${P(p(-13, 3))} Q ${P([p(-25, 7)[0] + 1, Math.min(p(-25, 7)[1] + 6, FLOOR - 8)])} ${P([p(-23, -3)[0] + 1, Math.min(p(-23, -3)[1] + 18, FLOOR - 6)])}" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke:${pal.hair3}" opacity=".7"/>`;
+      s += circ(p(-8, -2), 6.4, "var(--c1)");   // elastico
     }
-    s += circ(back, 16.5, who === "f" ? pal.hair : pal.hair2);
-    s += circ([c[0] + fc[0] * 2, c[1] + fc[1] * 2], 14.6, pal.skin);
-    s += circ([c[0] + fc[0] * 6.5 - hd[0] * 1, c[1] + fc[1] * 6.5 - hd[1] * 1], 1.7, "#2a2a35");
-    // frangia
-    s += `<path d="M ${P([c[0] - fc[0] * 12 + hd[0] * 6, c[1] - fc[1] * 12 + hd[1] * 6])} Q ${P([c[0] + hd[0] * 19, c[1] + hd[1] * 19])} ${P([c[0] + fc[0] * 12 + hd[0] * 7, c[1] + fc[1] * 12 + hd[1] * 7])}" fill="none" stroke-width="5" stroke-linecap="round" style="stroke:${who === "f" ? pal.hair : pal.hair2}"/>`;
+    s += circ(p(-2.5, 1.5), 15, who === "f" ? pal.hair2 : pal.hair2);
+    s += circ(c, 13.6, pal.skin);
+    s += `<ellipse cx="${f1(p(5, -9.5)[0])}" cy="${f1(p(5, -9.5)[1])}" rx="7.4" ry="5.8" style="fill:${pal.skin}"/>`;   // mandibola
+    s += `<path d="M ${P(p(12.5, 4.5))} L ${P(p(18, -1.6))} L ${P(p(13.2, -3.8))} Z" style="fill:${pal.skin}"/>`;   // naso
+    s += `<ellipse cx="${f1(p(-3.2, -0.5)[0])}" cy="${f1(p(-3.2, -0.5)[1])}" rx="2.5" ry="3.6" style="fill:${pal.skin2}"/>`;   // orecchio
+    s += `<line x1="${f1(p(11.2, -7)[0])}" y1="${f1(p(11.2, -7)[1])}" x2="${f1(p(13.6, -7.1)[0])}" y2="${f1(p(13.6, -7.1)[1])}" stroke-width="1.7" stroke-linecap="round" style="stroke:${pal.lip}"/>`;
+    s += `<ellipse cx="${f1(p(7.6, 2.4)[0])}" cy="${f1(p(7.6, 2.4)[1])}" rx="2.7" ry="1.8" fill="#fff"/>` + circ(p(8.3, 2.4), 1.15, "#2a2a35");
+    s += `<line x1="${f1(p(5, 6.2)[0])}" y1="${f1(p(5, 6.2)[1])}" x2="${f1(p(10.5, 5.6)[0])}" y2="${f1(p(10.5, 5.6)[1])}" stroke-width="1.6" stroke-linecap="round" style="stroke:${pal.hair2}"/>`;
+    // capelli
+    const hp = who === "f"
+      ? [p(13, 6.5), p(9, 13.5), p(0, 15.8), p(-10, 11.5), p(-15.5, 0), p(-12, -8), p(-6.5, -3.5), p(-2, 4), p(6, 8.2)]
+      : [p(13, 5.5), p(9, 11.8), p(0, 14.8), p(-10, 10.5), p(-14.5, 0), p(-11, -5), p(-4, 3.5), p(5, 6.8)];
+    s += shape(hp, pal.hair);
+    s += `<path d="M ${P(p(10, 9.5))} Q ${P(p(2, 14))} ${P(p(-6, 10))}" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke:${pal.hair3}" opacity=".7"/>`;
+    return s;
+  }
+  function headFront(c, ang, who, pal) {
+    const a = ang * RAD, hd = [Math.sin(a), -Math.cos(a)], rt = [Math.cos(a), Math.sin(a)];
+    const p = (x, y) => add(c, add(mul(rt, x), mul(hd, y)));
+    let s = "";
+    if (who === "f") {
+      s += `<ellipse cx="${f1(p(0, 1)[0])}" cy="${f1(p(0, 1)[1])}" rx="19.5" ry="21" style="fill:${pal.hair2}"/>`;
+      s += `<path d="M ${P(p(-18, 2))} L ${P(p(-21, -22))} Q ${P(p(-16, -28))} ${P(p(-11, -22))} L ${P(p(-9, 2))} Z" style="fill:${pal.hair}"/><path d="M ${P(p(18, 2))} L ${P(p(21, -22))} Q ${P(p(16, -28))} ${P(p(11, -22))} L ${P(p(9, 2))} Z" style="fill:${pal.hair}"/>`;
+    } else s += circ(p(0, 1), 16.5, pal.hair2);
+    s += `<ellipse cx="${f1(p(-12.7, -1)[0])}" cy="${f1(p(-12.7, -1)[1])}" rx="2.3" ry="3.4" style="fill:${pal.skin2}"/><ellipse cx="${f1(p(12.7, -1)[0])}" cy="${f1(p(12.7, -1)[1])}" rx="2.3" ry="3.4" style="fill:${pal.skin2}"/>`;
+    s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="12.6" ry="15" style="fill:${pal.skin}" transform="rotate(${f1(ang)} ${f1(c[0])} ${f1(c[1])})"/>`;
+    s += `<ellipse cx="${f1(p(-5, 1.8)[0])}" cy="${f1(p(-5, 1.8)[1])}" rx="2.5" ry="1.8" fill="#fff"/><ellipse cx="${f1(p(5, 1.8)[0])}" cy="${f1(p(5, 1.8)[1])}" rx="2.5" ry="1.8" fill="#fff"/>` + circ(p(-5, 1.8), 1.1, "#2a2a35") + circ(p(5, 1.8), 1.1, "#2a2a35");
+    s += `<line x1="${f1(p(-8, 5.6)[0])}" y1="${f1(p(-8, 5.6)[1])}" x2="${f1(p(-2.5, 5.9)[0])}" y2="${f1(p(-2.5, 5.9)[1])}" stroke-width="1.5" stroke-linecap="round" style="stroke:${pal.hair2}"/><line x1="${f1(p(8, 5.6)[0])}" y1="${f1(p(8, 5.6)[1])}" x2="${f1(p(2.5, 5.9)[0])}" y2="${f1(p(2.5, 5.9)[1])}" stroke-width="1.5" stroke-linecap="round" style="stroke:${pal.hair2}"/>`;
+    s += `<path d="M ${P(p(0, 1.2))} L ${P(p(1.6, -3.4))} L ${P(p(-0.2, -3.8))}" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:${pal.skin3}"/>`;
+    s += `<path d="M ${P(p(-3.6, -8))} Q ${P(p(0, -6.2))} ${P(p(3.6, -8))}" fill="none" stroke-width="1.7" stroke-linecap="round" style="stroke:${pal.lip}"/>`;
+    const fr = who === "f"
+      ? [p(-14, 3), p(-10, 12), p(0, 16.5), p(10, 12), p(14, 3), p(10, 7.5), p(0, 9), p(-10, 7.5)]
+      : [p(-14, 2), p(-10, 11), p(0, 15.2), p(10, 11), p(14, 2), p(10, 6), p(0, 8), p(-10, 6)];
+    s += shape(fr, pal.hair);
     return s;
   }
 
-  function figure(r, cfg, who) {
-    const pal = PAL[who], front = cfg.view === "front";
+  /* ---- muscoli evidenziati ---- */
+  function muscleSpot(tag, r, view, kN, knJ, who) {
+    const n = [Math.cos(r.lean * RAD), Math.sin(r.lean * RAD)], u = [Math.sin(r.lean * RAD), -Math.cos(r.lean * RAD)], fc = r.face;
+    const back = mul(n, -fc), frontv = mul(n, fc);
+    const at = (s, off) => add(axisPt(r, s), mul(frontv, off));
+    if (view === "front") {
+      if (tag === "petto") return [at(0.74, 0), 17, 9];
+      if (tag === "spalle") return null;
+      if (tag === "addome") return [at(0.36, 0), 11, 12];
+      if (tag === "schiena") return [at(0.62, 0), 16, 12];
+      if (tag === "glutei" || tag === "quadricipiti" || tag === "femorali") return [mid(r.hipN, knJ[0]), 7, 14];
+      return null;
+    }
+    if (tag === "glutei") return [add(r.hip, add(mul(back, 7), mul(u, 2))), 12, 12];
+    if (tag === "quadricipiti") { const k = knJ[0]; const m0 = mid(r.hip, k); const dir = unit(sub(k, r.hip)); const nn = [-dir[1], dir[0]]; const side = (nn[0] * (k[0] - mid(r.hip, r.akN)[0]) + nn[1] * (k[1] - mid(r.hip, r.akN)[1])) > 0 ? 1 : -1; return [add(m0, mul(nn, 5 * side)), 8, 17]; }
+    if (tag === "femorali") { const k = knJ[0]; const m0 = mid(r.hip, k); const dir = unit(sub(k, r.hip)); const nn = [-dir[1], dir[0]]; const side = (nn[0] * (k[0] - mid(r.hip, r.akN)[0]) + nn[1] * (k[1] - mid(r.hip, r.akN)[1])) > 0 ? -1 : 1; return [add(m0, mul(nn, 5 * side)), 7.5, 17]; }
+    if (tag === "polpacci") return [mid(knJ[0], r.akN), 7, 12];
+    if (tag === "petto") return [at(0.74, 9), 11, 10];
+    if (tag === "schiena") return [add(axisPt(r, 0.62), mul(back, 9)), 13, 14];
+    if (tag === "spalle") return [r.sh, 11, 11];
+    if (tag === "addome") return [at(0.34, 8), 10, 12];
+    if (tag === "bicipiti" || tag === "tricipiti") return [mid(r.shN, knJ[1]), 6.5, 11];
+    return null;
+  }
+  function glowSVG(tags, r, view, kN, elbowN, k) {
+    if (!tags || !tags.length) return "";
     let s = "";
-    const topCol = "var(--c1)";
-    // gambe
+    tags.forEach((t) => {
+      const sp = muscleSpot(t, r, view, kN, [kN, elbowN], null);
+      if (!sp) return;
+      const ang = Math.atan2(r.hip[1] - r.sh[1], r.hip[0] - r.sh[0]) / RAD;
+      const tr = `rotate(${f1(ang + 90)} ${f1(sp[0][0])} ${f1(sp[0][1])})`;
+      s += `<ellipse cx="${f1(sp[0][0])}" cy="${f1(sp[0][1])}" rx="${f1(sp[1] * 1.45)}" ry="${f1(sp[2] * 1.4)}" fill="#ff3d5a" opacity="${f1(0.05 + 0.14 * k)}" transform="${tr}"/>`;
+      s += `<ellipse cx="${f1(sp[0][0])}" cy="${f1(sp[0][1])}" rx="${sp[1]}" ry="${sp[2]}" fill="#ff3d5a" opacity="${f1(0.08 + 0.3 * k)}" transform="${tr}"/>`;
+    });
+    return s;
+  }
+
+  /* ---- figura ---- */
+  function figure(r, cfg, who, glow) {
+    const pal = PL[who], front = cfg.view === "front", fc = r.face;
+    let s = "";
     const kF = ik(r.hipF, r.akF, LEN.thigh, LEN.shank, r.kF), kN = ik(r.hipN, r.akN, LEN.thigh, LEN.shank, r.kN);
     const eF = ik(r.shF, r.wrF, LEN.ua, LEN.fa, r.eF), eN = ik(r.shN, r.wrN, LEN.ua, LEN.fa, r.eN);
-    const leg = (hp, k, far) => ln(hp, k.j, 17, far ? pal.pants2 : pal.pants) + ln(k.j, k.e, 13.5, far ? pal.pants2 : pal.pants);
-    const arm = (sp, k, far) => ln(sp, k.j, 10.5, far ? pal.skin2 : pal.skin) + ln(k.j, k.e, 8.5, far ? pal.skin2 : pal.skin) + circ(k.e, 5, far ? pal.skin2 : pal.skin);
-    const dbF = cfg.dbs === "both" ? db(eF.e, front ? "front" : "side") : "";
-    const dbN = cfg.dbs === "both" || cfg.dbs === "near" ? db(eN.e, front ? "front" : "side") : "";
+    const female = who === "f";
+
+    const leg = (hp, k, far, side) => {
+      const sk = far ? pal.skin2 : pal.skin, pc = far ? pal.pants2 : pal.pants;
+      let o = "";
+      const knee = k.j, ank = k.e, kd = unit(sub(ank, knee)), back = unit(sub(mid(hp, ank), knee));
+      const bulge = add(add(knee, mul(sub(ank, knee), 0.3)), mul(back, 3.4));
+      if (female) {
+        o += taper(hp, knee, front ? 11.5 : 12.4, 8.4, pc, true);
+        o += taper(knee, ank, 8.2, 4.9, pc, true);
+        o += `<ellipse cx="${f1(bulge[0])}" cy="${f1(bulge[1])}" rx="6.8" ry="10.5" transform="rotate(${f1(Math.atan2(kd[1], kd[0]) / RAD - 90)} ${f1(bulge[0])} ${f1(bulge[1])})" style="fill:${pc}"/>`;
+        o += ln(add(hp, mul(back, -3)), mid(hp, knee), 1.6, "#fff", 0.07);
+      } else {
+        o += taper(hp, knee, front ? 11.8 : 12.6, 8.4, sk, true);
+        o += taper(knee, ank, 7.8, 4.6, sk, true);
+        o += `<ellipse cx="${f1(bulge[0])}" cy="${f1(bulge[1])}" rx="6.6" ry="10" transform="rotate(${f1(Math.atan2(kd[1], kd[0]) / RAD - 90)} ${f1(bulge[0])} ${f1(bulge[1])})" style="fill:${sk}"/>`;
+        o += taper(hp, lerp2(hp, knee, 0.66), 13.4, 12, pc, true);   // pantaloncini
+        o += circ(knee, 0.01, sk);
+        o += `<path d="M ${P(add(lerp2(hp, knee, 0.66), mul(unit([-(knee[1] - hp[1]), knee[0] - hp[0]]), 12.2)))} L ${P(sub(lerp2(hp, knee, 0.66), mul(unit([-(knee[1] - hp[1]), knee[0] - hp[0]]), 12.2)))}" stroke-width="1.4" style="stroke:${far ? "#222838" : "#2b3149"}" opacity=".6"/>`;
+      }
+      return o;
+    };
+    const arm = (sp, k, far) => {
+      const sk = far ? pal.skin2 : pal.skin, tc = far ? pal.top2 : pal.top;
+      let o = taper(sp, k.j, 7, 5.6, sk, true) + taper(k.j, k.e, 5.4, 3.9, sk, true);
+      o += circ(k.e, 4.3, sk);
+      const u = unit(sub(k.e, k.j));
+      o += `<ellipse cx="${f1(k.e[0] + u[0] * 4)}" cy="${f1(k.e[1] + u[1] * 4)}" rx="3.2" ry="4.6" transform="rotate(${f1(Math.atan2(u[1], u[0]) / RAD - 90)} ${f1(k.e[0] + u[0] * 4)} ${f1(k.e[1] + u[1] * 4)})" style="fill:${sk}"/>`;
+      if (!female) o += taper(sp, lerp2(sp, k.j, 0.5), 8.6, 7.8, tc, true);   // manica t-shirt
+      else o += circ(sp, 7.2, sk);
+      return o;
+    };
+    const dumbF = cfg.dbs === "both" ? dumbbell(eF.e, front ? "front" : "side") : "";
+    const dumbN = cfg.dbs === "both" || cfg.dbs === "near" ? dumbbell(eN.e, front ? "front" : "side") : "";
+
+    const torso = () => {
+      let o = "";
+      o += shape(bodyPoly(r, who, cfg.view, 0, 1, fc), pal.skin);
+      if (female) {
+        o += shape(bodyPoly(r, who, cfg.view, 0, 0.22, fc, 0.5), pal.pants);                // leggings a vita alta
+        o += shape(bodyPoly(r, who, cfg.view, 0.5, 0.97, fc, 0.6), pal.top);                // top sportivo
+        o += `<path d="${smoothPath(bodyPoly(r, who, cfg.view, 0.5, 0.58, fc, 0.7))}" style="fill:${pal.top2}" opacity=".55"/>`;
+      } else {
+        o += shape(bodyPoly(r, who, cfg.view, 0.1, 1, fc, 0.6), pal.top);                   // maglietta
+        o += shape(bodyPoly(r, who, cfg.view, 0, 0.17, fc, 0.5), pal.pants);                // pantaloncini
+      }
+      o += circ(r.hip, female ? 12.6 : 13.2, pal.pants);
+      return o;
+    };
+    const ha = r.lean + r.nod, hd = [Math.sin(ha * RAD), -Math.cos(ha * RAD)];
+    const hc = [r.sh[0] + hd[0] * 28, r.sh[1] + hd[1] * 28];
+    const neck = taper(add(r.sh, mul(hd, -3)), add(r.sh, mul(hd, 17)), 6.4, 5.4, pal.skin2, false) + taper(add(r.sh, mul(hd, -2)), add(r.sh, mul(hd, 16)), 5.3, 4.6, pal.skin, false);
 
     if (!front) {
-      const hair = who;
-      s += arm(r.shF, eF, true) + dbF;
-      s += leg(r.hipF, kF, true) + shoe(kF.e, r.fF, pal, true);
-      // busto
-      const nx = Math.cos(r.lean * RAD), ny = Math.sin(r.lean * RAD);
-      const mid = [(r.hip[0] + r.sh[0]) / 2 + nx * r.arch, (r.hip[1] + r.sh[1]) / 2 + ny * r.arch];
-      s += `<path d="M ${P(r.hip)} Q ${P(mid)} ${P(r.sh)}" fill="none" stroke-width="31" stroke-linecap="round" style="stroke:${topCol}"/>`;
-      s += circ(r.hip, 13, pal.pants);
-      const ha = r.lean + r.nod, hd = [Math.sin(ha * RAD), -Math.cos(ha * RAD)];
-      const hc = [r.sh[0] + hd[0] * 27, r.sh[1] + hd[1] * 27];
-      s += ln(r.sh, [r.sh[0] + hd[0] * 14, r.sh[1] + hd[1] * 14], 9, pal.skin);
-      s += head(hc, ha, hair, "side", pal);
-      s += leg(r.hipN, kN, false) + shoe(kN.e, r.fN, pal, false);
-      s += arm(r.shN, eN, false) + dbN;
+      s += arm(r.shF, eF, true) + dumbF;
+      s += leg(r.hipF, kF, true) + shoeSVG(kF.e, r.fF, pal, true);
+      s += neck + torso();
+      s += headSide(hc, ha, fc, who, pal);
+      s += leg(r.hipN, kN, false) + shoeSVG(kN.e, r.fN, pal, false);
+      s += arm(r.shN, eN, false);
+      s += glowSVG(glow && glow.tags, r, "side", kN.j, eN.j, glow ? glow.k : 0);
+      s += dumbN;
     } else {
-      s += leg(r.hipF, kF, true) + shoe2(kF.e, -1, pal) + leg(r.hipN, kN, false) + shoe2(kN.e, 1, pal);
-      s += `<line x1="${f1(r.hip[0])}" y1="${f1(r.hip[1])}" x2="${f1(r.sh[0])}" y2="${f1(r.sh[1])}" stroke-width="40" stroke-linecap="round" style="stroke:${topCol}"/>`;
-      s += `<rect x="${f1(r.hip[0] - 22)}" y="${f1(r.hip[1] - 6)}" width="44" height="22" rx="10" style="fill:${pal.pants}"/>`;
-      const ha = r.lean + r.nod, hd = [Math.sin(ha * RAD), -Math.cos(ha * RAD)];
-      const hc = [r.sh[0] + hd[0] * 27, r.sh[1] + hd[1] * 27];
-      s += ln(r.sh, [r.sh[0] + hd[0] * 14, r.sh[1] + hd[1] * 14], 11, pal.skin);
-      s += head(hc, ha, who, "front", pal);
-      s += circ(r.shF, 10, topCol) + circ(r.shN, 10, topCol);
-      s += arm(r.shF, eF, false) + dbF + arm(r.shN, eN, false) + dbN;
+      s += leg(r.hipF, kF, true) + `<ellipse cx="${f1(kF.e[0] - 3)}" cy="${f1(kF.e[1] + 4)}" rx="10.5" ry="5.6" style="fill:${pal.shoe2}"/>`;
+      s += leg(r.hipN, kN, false) + `<ellipse cx="${f1(kN.e[0] + 3)}" cy="${f1(kN.e[1] + 4)}" rx="10.5" ry="5.6" style="fill:${pal.shoe}"/>`;
+      s += neck + torso();
+      s += headFront(hc, ha, who, pal);
+      s += arm(r.shF, eF, true) + dumbF + arm(r.shN, eN, false);
+      s += glowSVG(glow && glow.tags, r, "front", kN.j, eN.j, glow ? glow.k : 0);
+      s += dumbN;
     }
     return s;
   }
-  function shoe2(a, side, pal) {
-    return `<ellipse cx="${f1(a[0] + side * 3)}" cy="${f1(a[1] + 4)}" rx="10" ry="5.5" style="fill:${pal.shoe}"/>`;
-  }
 
-  function frameSVG(r, cfg, who) {
+  function frameSVG(r, cfg, who, glow) {
     const bg = BG[cfg.bg || "home"];
     let s = `<rect width="240" height="300" style="fill:${bg.wall}"/><rect y="${FLOOR - 1}" width="240" height="31" style="fill:${bg.floor}"/>`;
     if (cfg.bg === "wall") s += wallBars();
+    s += `<ellipse cx="${f1(r.hip[0])}" cy="${FLOOR + 2}" rx="${cfg.view === "front" ? 40 : 62}" ry="5" fill="#000" opacity=".12"/>`;
     s += `<g${cfg.flip ? ' transform="translate(240,0) scale(-1,1)"' : ""}>${propsSVG(cfg.props)}`;
-    if (cfg.band) {
-      const kN = r.akN, kF = r.akF;
-      s += ln([kF[0], kF[1] - 8], [kN[0], kN[1] - 8], 4, "#e0457b");
-    }
-    s += figure(r, cfg, who) + "</g>";
+    if (cfg.band) s += ln([r.akF[0], r.akF[1] - 8], [r.akN[0], r.akN[1] - 8], 4, "#e0457b");
+    s += figure(r, cfg, who, glow) + "</g>";
     return s;
   }
 
@@ -295,60 +450,89 @@
     B({ hip: [121, 248], lean: 55, nod: -22, lN: [76, 262], lF: [82, 262], kN: 1, kF: 1, aN: [126, 232], aF: [120, 234], eN: -1, eF: -1 }),
     B({ hip: [112, 204], lean: 90, nod: -22, lN: [76, 262], lF: [82, 262], kN: 1, kF: 1, aN: [118, 188], aF: [112, 190], eN: -1, eF: -1 })] };
 
+  /* ---------- muscoli e didascalie (come un trainer che spiega) ---------- */
+  const MUSCLE_NAMES = { glutei: "Glutei", quadricipiti: "Quadricipiti", femorali: "Femorali", petto: "Petto", schiena: "Dorsali (schiena)", spalle: "Spalle", bicipiti: "Bicipiti", tricipiti: "Tricipiti", addome: "Addome", polpacci: "Polpacci" };
+  const META = {
+    calci: { m: ["femorali", "quadricipiti"], c: ["Porta la gamba tesa avanti, busto fermo", "Lascia andare la gamba indietro con controllo"] },
+    gatto: { m: ["schiena", "addome"], c: ["Inarca la schiena verso l'alto, mento al petto", "Scendi con il bacino e alza lo sguardo"] },
+    seduta: { m: ["glutei"], c: ["Lascia cadere le ginocchia da un lato", "Ora dall'altro lato, busto alto"] },
+    squat: { m: ["quadricipiti", "glutei"], c: ["In piedi, petto aperto", "Scendi in profondità, talloni a terra"] },
+    affondo_basso: { m: ["quadricipiti", "glutei"], c: ["Affondo basso, bacino stabile", "Ruota il busto e apri il braccio verso l'alto"] },
+    crunch: { m: ["addome"], c: ["Mani sulle cosce, schiena a terra", "Solleva testa e spalle, scivola con le mani"] },
+    spalle: { m: ["spalle"], c: ["Braccia incrociate, gomiti bassi", "Alza i gomiti e ruota le spalle"] },
+    apertura: { m: ["spalle"], c: ["Braccia lungo i fianchi", "Apri a T, scapole indietro", "Sali a Y sopra la testa", "Torna a T con controllo"] },
+    wall: { m: ["spalle"], c: ["Gomiti e mani vicini al muro", "Fai scivolare le braccia verso l'alto"] },
+    swing: { m: ["spalle", "petto"], c: ["Incrocia le braccia davanti al petto", "Apri le braccia, petto aperto"] },
+    wgs: { m: ["glutei", "quadricipiti"], c: ["Affondo lungo, mani a terra", "Ruota il busto e porta il braccio verso l'alto"] },
+    bridge: { m: ["glutei", "femorali"], c: ["Piedi a terra, braccia lungo i fianchi", "Spingi sui talloni, alza il bacino e stringi i glutei"] },
+    kas: { m: ["glutei", "femorali"], c: ["Schiena sul divano, manubrio sul bacino", "Spingi i fianchi in alto fino a busto parallelo"] },
+    plank: { m: ["addome", "spalle"], c: ["Corpo in linea retta, sguardo a terra", "Addome e glutei contratti, respira"] },
+    rem_panca: { m: ["schiena", "bicipiti"], c: ["Schiena piatta, braccio disteso", "Tira il gomito indietro verso il fianco"] },
+    stacchi_a: { m: ["glutei", "femorali"], c: ["In piedi, peso sulla gamba d'appoggio", "Bacino indietro, gamba libera come contrappeso"] },
+    press: { m: ["spalle", "tricipiti"], c: ["Manubri alle spalle, addome contratto", "Spingi sopra la testa, braccia distese"] },
+    kick: { m: ["glutei"], c: ["Piede vicino a terra, bacino fermo", "Estendi la gamba indietro e stringi il gluteo"] },
+    rem_gym: { m: ["schiena", "bicipiti"], c: ["Busto inclinato, schiena neutra", "Tira i gomiti indietro, scapole unite"] },
+    stacchi_b: { m: ["femorali", "glutei"], c: ["In piedi, ginocchia morbide", "Bacino indietro, schiena piatta, discesa lenta"] },
+    affondi: { m: ["quadricipiti", "glutei"], c: ["Passo lungo, busto eretto", "Scendi in verticale, ginocchio vicino a terra"] },
+    french: { m: ["tricipiti"], c: ["Manubrio sopra la testa, gomito fermo", "Piega il gomito, manubrio dietro la nuca"] },
+    alzate: { m: ["spalle"], c: ["Manubri lungo i fianchi", "Alza le braccia fino alle spalle, gomiti morbidi"] },
+    deadbug: { m: ["addome"], c: ["Braccia al soffitto, ginocchia a 90°", "Allunga braccio e gamba opposti, lombare a terra"] },
+    goblet: { m: ["quadricipiti", "glutei"], c: ["Manubrio al petto, petto alto", "Scendi in profondità, ginocchia in linea con i piedi"] },
+    benchpress: { m: ["petto", "tricipiti"], c: ["Manubri al petto, scapole strette", "Spingi in alto fino a distendere le braccia"] },
+    curl: { m: ["bicipiti"], c: ["Braccia distese lungo i fianchi", "Fletti il gomito senza slancio", "Scendi lentamente", "Ora l'altro braccio"] },
+    bulgaro: { m: ["quadricipiti", "glutei"], c: ["Piede dietro sulla panca, busto leggermente avanti", "Scendi in verticale, ginocchio in linea con il piede"] },
+    pushup: { m: ["petto", "tricipiti"], c: ["Corpo in linea retta, mani sotto le spalle", "Scendi con il petto, gomiti a 45°"] },
+    hipthrust: { m: ["glutei", "femorali"], c: ["Spalle sulla panca, manubrio sul bacino", "Spingi i fianchi e stringi i glutei in alto"] }
+  };
+  Object.keys(META).forEach((id) => { if (X[id]) { X[id].m = META[id].m; X[id].c = META[id].c; } });
+  // posizioni sdraiate/a pancia in su: il davanti del corpo guarda verso l'alto
+  ["crunch", "bridge", "kas", "benchpress", "hipthrust", "deadbug", "gatto"].forEach((id) => X[id].keys.forEach((k) => { k.face = -1; }));
+
   /* ---------- motore di animazione ---------- */
   let WHO = "f";
   const live = new Set();
-  let raf = 0;
+  let raf = 0, lastT = 0;
 
   function prep(id) {
     const cfg = X[id]; if (!cfg) return null;
     if (!cfg._r) cfg._r = cfg.keys.map((k) => resolve(k, cfg.view));
     return cfg;
   }
+  function sample(cfg, tm) {
+    const n = cfg._r.length, ms = cfg.ms || 900;
+    if (tm == null) return { r: cfg._r[0], idx: 0, k: 0.25 };
+    const T0 = tm % (n * ms), i = Math.floor(T0 / ms), fr = (T0 % ms) / ms, e = ease(Math.min(1, fr / 0.8));
+    const nx = (i + 1) % n, pk = cfg.peak == null ? 1 : cfg.peak;
+    return { r: mix(cfg._r[i], cfg._r[nx], e), idx: nx, k: lerpN(i === pk ? 1 : 0, nx === pk ? 1 : 0, e) };
+  }
   function svgFor(id, tm) {
     const cfg = prep(id); if (!cfg) return "";
-    const n = cfg._r.length, ms = cfg.ms || 900;
-    let r;
-    if (tm == null) r = cfg._r[0];
-    else {
-      const T0 = tm % (n * ms), i = Math.floor(T0 / ms), fr = (T0 % ms) / ms;
-      r = mix(cfg._r[i], cfg._r[(i + 1) % n], ease(Math.min(1, fr / 0.8)));
-    }
-    return frameSVG(r, cfg, WHO);
+    const sp = sample(cfg, tm);
+    return frameSVG(sp.r, cfg, WHO, { tags: cfg.m, k: sp.k });
   }
   function loop(now) {
     raf = 0;
-    live.forEach((a) => { if (a.vis) a.g.innerHTML = svgFor(a.id, now); });
+    if (now - lastT >= 30) {
+      lastT = now;
+      live.forEach((a) => {
+        if (!a.vis) return;
+        const cfg = prep(a.id), sp = sample(cfg, now);
+        a.g.innerHTML = frameSVG(sp.r, cfg, WHO, { tags: cfg.m, k: sp.k });
+        const t = (cfg.c && cfg.c[sp.idx]) || "";
+        if (a.capTxt !== t) { a.capTxt = t; if (a.cap) a.cap.textContent = t; }
+      });
+    }
     if (live.size) raf = requestAnimationFrame(loop);
   }
   const io = "IntersectionObserver" in global ? new IntersectionObserver((es) => es.forEach((e) => { const a = e.target._rig; if (a) a.vis = e.isIntersecting; }), { threshold: 0.05 }) : null;
 
-  function mount(container, id) {
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    const cfg = prep(id);
-    let asp = 0.8;
-    if (cfg) { const e = extent(cfg); asp = Math.max(0.8, Math.min(1.4, (e.x1 - e.x0 + 60) / (e.y1 - e.y0 + 60))); }
-    svg.setAttribute("viewBox", cfg ? viewBox(cfg, asp, 200) : "0 0 240 300"); svg.setAttribute("class", "rig");
-    container.style.aspectRatio = String(asp);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
-    const g = document.createElementNS(NS, "g"); svg.appendChild(g);
-    g.innerHTML = svgFor(id, null);
-    container.appendChild(svg);
-    const a = { id, g, vis: true, el: svg };
-    svg._rig = a; live.add(a);
-    if (io) { a.vis = false; io.observe(svg); }
-    if (!raf) raf = requestAnimationFrame(loop);
-    return a;
-  }
-  function stopAll() { live.forEach((a) => { if (io) io.unobserve(a.el); }); live.clear(); }
   function extent(cfg) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     cfg._r.forEach((q) => {
       const hd = [Math.sin((q.lean + q.nod) * RAD), -Math.cos((q.lean + q.nod) * RAD)];
       const pts = [q.hip, q.sh, q.shN, q.shF, q.wrN, q.wrF, q.akN, q.akF,
         ik(q.hipN, q.akN, LEN.thigh, LEN.shank, q.kN).j, ik(q.hipF, q.akF, LEN.thigh, LEN.shank, q.kF).j,
-        [q.sh[0] + hd[0] * 27, q.sh[1] + hd[1] * 27]];
+        [q.sh[0] + hd[0] * 30, q.sh[1] + hd[1] * 30]];
       pts.forEach((p) => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
     });
     (cfg.props || []).forEach((o) => { if (o.t === "bench" || o.t === "sofa" || o.t === "chair") { x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x + (o.w || 10)); y0 = Math.min(y0, o.y); } });
@@ -366,10 +550,34 @@
     const x = Math.max(0, Math.min(240 - w, cx - w / 2)), y = Math.max(0, Math.min(300 - h, cy - h / 2));
     return [x, y, w, h].map(f1).join(" ");
   }
+
+  function mount(container, id) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    const cfg = prep(id);
+    let asp = 0.8;
+    if (cfg) { const e = extent(cfg); asp = Math.max(0.8, Math.min(1.4, (e.x1 - e.x0 + 60) / (e.y1 - e.y0 + 60))); }
+    svg.setAttribute("viewBox", cfg ? viewBox(cfg, asp, 200) : "0 0 240 300"); svg.setAttribute("class", "rig");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    container.style.aspectRatio = String(asp);
+    const g = document.createElementNS(NS, "g"); svg.appendChild(g);
+    g.innerHTML = svgFor(id, null);
+    container.appendChild(svg);
+    const cap = document.createElement("div"); cap.className = "cap";
+    cap.textContent = (cfg && cfg.c && cfg.c[0]) || "";
+    container.appendChild(cap);
+    const a = { id, g, cap, capTxt: cap.textContent, vis: true, el: svg };
+    svg._rig = a; live.add(a);
+    if (io) { a.vis = false; io.observe(svg); }
+    if (!raf) raf = requestAnimationFrame(loop);
+    return a;
+  }
+  function stopAll() { live.forEach((a) => { if (io) io.unobserve(a.el); }); live.clear(); }
   function thumb(id) {
     const cfg = prep(id); if (!cfg) return "";
     return `<svg viewBox="${viewBox(cfg, 1, 170)}" class="rig" preserveAspectRatio="xMidYMid slice">${svgFor(id, null)}</svg>`;
   }
+  const muscles = (id) => ((X[id] && X[id].m) || []).map((t) => MUSCLE_NAMES[t] || t);
 
-  global.Rig = { mount, stopAll, thumb, has: (id) => !!X[id], ids: () => Object.keys(X), setWho: (w) => { WHO = w === "m" ? "m" : "f"; }, svgFor, _X: X };
+  global.Rig = { mount, stopAll, thumb, muscles, has: (id) => !!X[id], ids: () => Object.keys(X), setWho: (w) => { WHO = w === "m" ? "m" : "f"; }, svgFor, _X: X };
 })(window);
