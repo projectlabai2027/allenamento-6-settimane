@@ -175,3 +175,40 @@ svg.i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentCol
 .hrow{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-bottom:10px}
 .hrow p{color:var(--muted);font-size:13.5px;margin-top:2px}
 .x{border:0;background:var(--line);width:34px;height:34px;border-radius:12px;color:var(--muted);font-weight:800}
+
+/* ---------- v6 ---------- */
+.anim svg.rig{position:absolute;inset:0;width:100%;height:100%;display:block}
+.anim{aspect-ratio:4/5;max-height:60vh;background:#e8eaf2}
+.thumb svg.rig{width:100%;height:100%;display:block}
+.thumb{background:#e8eaf2}
+.phase{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:24px 4px 10px}
+.phase b{font-size:18px;letter-spacing:-.2px}
+.phase span{color:var(--c1);font-weight:800;font-size:13px}
+.phase em{flex-basis:100%;font-style:normal;color:var(--muted);font-size:13px}
+.phase.main b{background:linear-gradient(135deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.acts .btn{margin-top:10px}
+.sr.nokg{grid-template-columns:30px 1fr 48px}
+.sr.t.nokg{grid-template-columns:30px 1fr 48px 48px}
+.guide h3{font-size:17px;margin-bottom:8px}
+.guide p{margin:0 0 10px;font-size:15px}
+.guide p:last-child{margin:0}
+.guide b{color:var(--c1)}
+.menu a svg,.menu button svg{flex:none}
+#rest .rl{min-width:0}
+#rest .rl em{display:block;font-style:normal;font-size:12.5px;opacity:.85;max-width:215px;line-height:1.25;margin-top:2px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);max-width:min(92vw,460px);padding:13px 18px;border-radius:18px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-weight:800;font-size:15px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:60;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+.cele{position:fixed;inset:0;background:rgba(8,8,16,.62);display:grid;place-items:center;z-index:70;padding:24px;backdrop-filter:blur(4px)}
+.cele .cc{background:var(--card);border-radius:28px;padding:28px 24px 22px;text-align:center;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+.cele .em{font-size:64px;line-height:1}
+.cele h2{margin:10px 0 6px;font-size:24px;letter-spacing:-.4px}
+.cele p{color:var(--muted)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+.tick{color:var(--muted)}
+.tick:before{content:"›";font-size:22px;line-height:1;display:block}
+.tick svg{display:none}
+.ex.done .tick:before{display:none}
+.ex.done .tick svg{display:block;color:#fff}
+.ex.open:not(.done) .tick{transform:rotate(90deg)}
+.anim{max-height:54vh}

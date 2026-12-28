@@ -110,8 +110,7 @@ const EX = {
     tips: ["Schiena piatta per tutto il movimento", "Senti l'allungamento dei femorali", "Discesa lenta di 4 secondi"]
   },
   alzate: {
-    name: "Alzate laterali", alt: "Lateral raise con manubri", svg: "alzate",
-    how: "In piedi con un manubrio per mano lungo i fianchi. Con i gomiti appena flessi, solleva le braccia di lato fino all'altezza delle spalle, poi scendi lentamente senza dondolare.",
+    name: "Alzate laterali", alt: "Lateral raise con manubri",     how: "In piedi con un manubrio per mano lungo i fianchi. Con i gomiti appena flessi, solleva le braccia di lato fino all'altezza delle spalle, poi scendi lentamente senza dondolare.",
     tips: ["Niente slancio con il busto", "Gomiti leggermente più alti dei polsi", "Spalle lontane dalle orecchie"]
   },
   affondi: {
@@ -140,46 +139,6 @@ const REPS_STD = (b) => [b, b + 1, b + 2, b + 1, b + 2, b + 3];
 
 function ex(id, opt) { return Object.assign({ ex: id }, opt); }
 
-const SESSIONS = {
-  A: {
-    title: "Allenamento A",
-    sub: "Glutei e spalle",
-    items: [
-      { kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240,
-        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento." },
-      { kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240,
-        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento." },
-      ex("bridge", { kind: "reps", sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0 }),
-      ex("plank",  { kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,55,55,60,60], rest: 0 }),
-      { kind: "warmup", label: "Serie di riscaldamento", target: "kas",
-        note: "Prima di caricare i kg giusti, fai 1-2 serie del primo esercizio con un peso molto leggero (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
-      ex("kas",       { kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(8),  rest: 120 }),
-      ex("rem_panca", { kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6),  rest: 120 }),
-      ex("stacchi_a", { kind: "reps", sets: [3,3,3,4,4,4], reps: [8,9,10,8,9,10], rest: 120 }),
-      ex("press",     { kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(10), rest: 60 }),
-      ex("kick",      { kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(10), rest: 60 })
-    ]
-  },
-  B: {
-    title: "Allenamento B",
-    sub: "Schiena e gambe",
-    items: [
-      { kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240,
-        note: "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento." },
-      { kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, assumed: true,
-        note: "Nel video questo punto non era visibile: ho ripreso la mobilità upper dell'allenamento A." },
-      ex("bridge", { kind: "reps", sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0, assumed: true }),
-      { kind: "warmup", label: "Serie di riscaldamento", target: "rem_gym",
-        note: "Prima di iniziare, fai 1-2 serie leggere del primo esercizio (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
-      ex("rem_gym",   { kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6), rest: 150 }),
-      ex("stacchi_b", { kind: "reps", sets: [3,3,3,4,4,4], reps: [8,9,10,8,9,10], rest: 120, note: "Discesa lenta di 4 secondi." }),
-      ex("alzate",    { kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(8), rest: 60 }),
-      ex("affondi",   { kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(8), rest: 90 }),
-      ex("french",    { kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(12), rest: 60, note: "Tutte le ripetizioni su un braccio, poi cambia." })
-    ]
-  }
-};
-
 const WEEK_NOTES = {
   1: "Settimana di ingresso: impara i movimenti e scegli un carico con cui chiudi tutte le serie con 2 ripetizioni di scorta.",
   2: "+1 ripetizione per serie. Stesso carico della settimana 1.",
@@ -187,4 +146,185 @@ const WEEK_NOTES = {
   4: "Nuovo blocco: riparti dalle ripetizioni più basse con carico maggiore (stacchi rumeni: una serie in più).",
   5: "+1 ripetizione per serie. Mantieni la tecnica.",
   6: "Ultima settimana: massime ripetizioni del blocco. Dai tutto, ma sempre con tecnica pulita."
+};
+
+/* ---------- esercizi aggiuntivi (piano di Lorenzo) ---------- */
+Object.assign(EX, {
+  deadbug: {
+    name: "Dead bug", alt: "Insetto morto (core)", secs: 40,
+    how: "Sdraiati sulla schiena con le braccia tese verso il soffitto e le ginocchia piegate a 90° sopra i fianchi. Allunga lentamente un braccio dietro la testa e la gamba opposta in avanti, senza staccare la zona lombare dal pavimento, poi torna e cambia lato.",
+    tips: ["Lombare sempre a contatto con il pavimento", "Movimento lento e controllato", "Espira mentre allunghi braccio e gamba"]
+  },
+  goblet: {
+    name: "Goblet squat con manubrio", alt: "Squat con manubrio al petto",
+    how: "In piedi con i piedi un po' più larghi delle spalle e le punte leggermente aperte. Tieni il manubrio verticale davanti al petto, gomiti stretti. Scendi con il bacino indietro e in basso fino a cosce parallele (o più), poi spingi sui talloni per risalire.",
+    tips: ["Petto alto e schiena neutra", "Ginocchia in linea con le punte dei piedi", "Con 10 kg la difficoltà viene dal tempo lento: scendi in 3 secondi"]
+  },
+  benchpress: {
+    name: "Panca piana con manubri", alt: "Dumbbell bench press",
+    how: "Sdraiato sulla panca con i piedi a terra, un manubrio per mano all'altezza del petto. Spingi i manubri verso l'alto fino a distendere le braccia, poi scendi lentamente finché i gomiti sono poco sotto il livello della panca.",
+    tips: ["Scapole strette e appoggiate alla panca", "Gomiti a circa 45° dal busto, non larghi", "Pausa di 1 secondo con i manubri al petto: con carichi leggeri è molto efficace"]
+  },
+  curl: {
+    name: "Curl bicipiti con manubri", alt: "Biceps curl alternato",
+    how: "In piedi con un manubrio per mano e i palmi rivolti in avanti. Fletti un gomito portando il manubrio verso la spalla senza muovere il braccio, poi scendi lentamente. Alterna le braccia.",
+    tips: ["Gomiti fermi lungo i fianchi", "Niente slancio con la schiena", "Scendi in 3 secondi: la fase negativa è la più utile"]
+  },
+  bulgaro: {
+    name: "Squat bulgaro con manubri", alt: "Split squat con piede posteriore sulla panca",
+    how: "Metti il collo del piede posteriore sulla panca dietro di te. Fai un passo avanti con l'altra gamba, manubri lungo i fianchi. Scendi in verticale piegando il ginocchio anteriore, poi risali spingendo sul tallone. Completa le ripetizioni e cambia gamba.",
+    tips: ["Busto leggermente inclinato in avanti", "Ginocchio anteriore in linea con il piede", "È l'esercizio per le gambe più efficace con manubri leggeri: fallo lento"]
+  },
+  pushup: {
+    name: "Piegamenti con piedi sulla panca", alt: "Decline push-up",
+    how: "Mani a terra poco più larghe delle spalle e punte dei piedi appoggiate sulla panca. Corpo in linea retta, addome contratto. Scendi con il petto verso il pavimento e risali spingendo forte.",
+    tips: ["Non lasciar cadere il bacino", "Gomiti a circa 45° dal busto", "Se è troppo difficile, tieni i piedi a terra e le mani sulla panca"]
+  },
+  hipthrust: {
+    name: "Hip thrust su panca con manubrio", alt: "Spinta d'anca con manubrio",
+    how: "Appoggia la parte alta della schiena al bordo della panca, piedi a terra e manubrio sul bacino. Spingi sui talloni e solleva il bacino fino ad avere busto e cosce in linea, poi scendi con controllo.",
+    tips: ["Mento verso il petto, sguardo avanti", "Contrai i glutei in alto per 1–2 secondi", "Con 10 kg: pausa in alto e discesa lenta"]
+  }
+});
+
+/* ---------- PIANI (uno per profilo) ---------- */
+const MOB_L1 = ["gatto", "squat", "wgs", "swing"];
+const MOB_L2 = ["gatto", "squat", "affondo_basso", "spalle"];
+const REPS_L = (b) => [b, b + 2, b, b, b + 2, b];
+const SETS_L = [3, 3, 3, 4, 4, 4];
+const TEMPO_L = ["2-0-2", "2-0-2", "3-1-1", "3-1-1", "3-1-1", "4-1-1"];
+const REST_C = [90, 90, 75, 75, 60, 60];
+const REST_I = [60, 60, 45, 45, 40, 40];
+const MOB_NOTE = "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento.";
+
+const PLANS = {
+  martina: {
+    equip: "Manubri, panca, elastico e tappetino",
+    sessions: {
+      A: {
+        title: "Allenamento A", sub: "Glutei e spalle",
+        items: [
+          { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240, note: MOB_NOTE },
+          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, note: MOB_NOTE },
+          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0 },
+          { ph: "act", ex: "plank", kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,55,55,60,60], rest: 0 },
+          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "kas",
+            note: "Prima di caricare i kg giusti, fai 1-2 serie del primo esercizio con un peso molto leggero (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
+          { ph: "main", ex: "kas", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(8), rest: 120 },
+          { ph: "main", ex: "rem_panca", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6), rest: 120 },
+          { ph: "main", ex: "stacchi_a", kind: "reps", sets: [3,3,3,4,4,4], reps: [8,9,10,8,9,10], rest: 120 },
+          { ph: "main", ex: "press", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(10), rest: 60 },
+          { ph: "main", ex: "kick", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(10), rest: 60 }
+        ]
+      },
+      B: {
+        title: "Allenamento B", sub: "Schiena e gambe",
+        items: [
+          { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240, note: MOB_NOTE },
+          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, assumed: true,
+            note: "Nel video questo punto non era visibile: ho ripreso la mobilità upper dell'allenamento A." },
+          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0, assumed: true },
+          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "rem_gym",
+            note: "Prima di iniziare, fai 1-2 serie leggere del primo esercizio (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
+          { ph: "main", ex: "rem_gym", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6), rest: 150 },
+          { ph: "main", ex: "stacchi_b", kind: "reps", sets: [3,3,3,4,4,4], reps: [8,9,10,8,9,10], rest: 120, note: "Discesa lenta di 4 secondi." },
+          { ph: "main", ex: "alzate", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(8), rest: 60 },
+          { ph: "main", ex: "affondi", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(8), rest: 90 },
+          { ph: "main", ex: "french", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(12), rest: 60, note: "Tutte le ripetizioni su un braccio, poi cambia." }
+        ]
+      }
+    },
+    weekNotes: WEEK_NOTES
+  },
+
+  lorenza: {   /* id interno invariato: il profilo si chiama Lorenzo */
+    equip: "Panca piana e manubri fino a 10 kg",
+    sessions: {
+      A: {
+        title: "Full body A", sub: "Gambe, petto e schiena",
+        items: [
+          { ph: "warm", kind: "mob", label: "Mobilità e attivazione", list: MOB_L1, secs: 300, note: MOB_NOTE },
+          { ph: "act", ex: "deadbug", kind: "reps", bw: true, side: true, sets: [2,2,2,2,2,2], reps: [8,8,10,10,10,12], rest: 30 },
+          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "goblet",
+            note: "Prima dei carichi veri, fai 1-2 serie di goblet squat leggere o a corpo libero (8-10 ripetizioni). Non contarle come serie allenanti." },
+          { ph: "main", ex: "goblet", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L, note: "Usa il manubrio più pesante che ti permette di restare con 2 ripetizioni di scorta." },
+          { ph: "main", ex: "benchpress", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
+          { ph: "main", ex: "rem_panca", kind: "reps", side: true, sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
+          { ph: "main", ex: "stacchi_b", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
+          { ph: "main", ex: "alzate", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_I, tempo: TEMPO_L },
+          { ph: "main", ex: "curl", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_I, tempo: TEMPO_L },
+          { ph: "main", ex: "plank", kind: "time", sets: [2,2,3,3,3,3], secs: [30,35,40,45,50,60], rest: 30 }
+        ]
+      },
+      B: {
+        title: "Full body B", sub: "Gambe, spalle e core",
+        items: [
+          { ph: "warm", kind: "mob", label: "Mobilità e attivazione", list: MOB_L2, secs: 300, note: MOB_NOTE },
+          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [2,2,2,2,2,2], reps: [15,15,18,18,20,20], rest: 30 },
+          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "bulgaro",
+            note: "Prima dei carichi veri, fai 1-2 serie leggere di squat bulgaro a corpo libero (6-8 ripetizioni per gamba). Non contarle come serie allenanti." },
+          { ph: "main", ex: "bulgaro", kind: "reps", side: true, sets: SETS_L, reps: REPS_L(10), rest: REST_C, tempo: TEMPO_L, note: "Le ripetizioni sono per gamba." },
+          { ph: "main", ex: "pushup", kind: "reps", bw: true, sets: SETS_L, reps: REPS_L(8), rest: REST_C, tempo: TEMPO_L },
+          { ph: "main", ex: "rem_gym", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
+          { ph: "main", ex: "hipthrust", kind: "reps", sets: SETS_L, reps: [15,17,17,15,17,15], rest: REST_I, tempo: TEMPO_L },
+          { ph: "main", ex: "press", kind: "reps", sets: SETS_L, reps: REPS_L(10), rest: REST_C, tempo: TEMPO_L },
+          { ph: "main", ex: "french", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_I, tempo: TEMPO_L, note: "Qui puoi usare un solo manubrio con due mani." },
+          { ph: "main", ex: "crunch", kind: "reps", bw: true, sets: [2,2,3,3,3,3], reps: [15,18,15,18,20,15], rest: 30 }
+        ]
+      }
+    },
+    weekNotes: {
+      1: "Settimana di ingresso: impara i movimenti con tempo 2-0-2 e scegli il manubrio che ti lascia 2-3 ripetizioni di scorta.",
+      2: "+2 ripetizioni per serie. Stesso manubrio, stesso tempo.",
+      3: "Torni alle ripetizioni base ma con tempo più lento (3-1-1): con carichi leggeri la lentezza è ciò che rende l'esercizio più duro.",
+      4: "Una serie in più negli esercizi principali: più volume, tempo lento.",
+      5: "+2 ripetizioni e recuperi più brevi: più densità di lavoro.",
+      6: "Settimana di picco: tempo molto lento (4-1-1) per la massima tensione. Chiudi con ripetizioni pulite."
+    }
+  }
+};
+
+/* ---------- GUIDA ---------- */
+const GUIDE_COMMON = [
+  { t: "Come è fatto un allenamento", p: [
+    "Ogni allenamento ha tre fasi, come nelle app di allenamento più diffuse (Hevy, Strong, Nike Training Club):",
+    "**Riscaldamento** (circa 8–10 minuti): mobilità e movimenti leggeri per preparare articolazioni e muscoli. È consigliato ma, se hai poco tempo, puoi accorciarlo o saltarlo con il pulsante «Salta».",
+    "**Attivazione** (circa 5–10 minuti): pochi esercizi leggeri per «svegliare» i muscoli che userai e una o due serie di prova del primo esercizio. Sono consigliati, anche questi saltabili.",
+    "**Allenamento principale** (circa 30–45 minuti): gli esercizi che fanno davvero la differenza. Questi vanno fatti tutti."] },
+  { t: "Come leggere serie, ripetizioni e recupero", p: [
+    "**4 × 8** significa 4 serie da 8 ripetizioni. Dopo ogni serie segna la spunta: parte il timer del recupero.",
+    "Il **recupero** è il tempo di pausa tra una serie e l'altra. Se ti serve un po' di più, usa il pulsante «+15s».",
+    "Il **tempo** (es. 3-1-1) indica i secondi di discesa, pausa in basso e salita. Esempio: 3 secondi per scendere, 1 di pausa, 1 per risalire."] },
+  { t: "Quanto peso usare", p: [
+    "Scegli un carico con cui chiudi tutte le serie lasciando 2 ripetizioni «di scorta» (non devi arrivare al cedimento). Se le ripetizioni previste sono tutte facili, la volta dopo aumenta il carico di 1–2 kg o rallenta il movimento.",
+    "I kg che inserisci vengono ricordati per la volta successiva."] },
+  { t: "Consigli di sicurezza", p: [
+    "Esegui sempre la tecnica prima del carico. In caso di dolore acuto, fermati.",
+    "Bevi acqua e respira: espira nello sforzo, inspira nel ritorno.",
+    "Se hai problemi di salute, consulta il medico prima di iniziare. Questa app non sostituisce un professionista."] }
+];
+const GUIDE_BY = {
+  martina: [
+    { t: "Il tuo piano", p: [
+      "Programma di 6 settimane con 2 allenamenti a settimana: **A** (glutei e spalle) e **B** (schiena e gambe). Lascia almeno un giorno di riposo tra i due.",
+      "Allenamento A: mobilità lower e upper, glute bridge, plank, serie di riscaldamento, poi 5 esercizi principali (kas glute bridge, rematore su panca, stacchi rumeni monopodalici, military press, kickback con elastico).",
+      "Allenamento B: mobilità, glute bridge, serie di riscaldamento, poi 5 esercizi principali (rematore con manubri, stacchi rumeni, alzate laterali, affondi statici, French press).",
+      "Gli esercizi segnati «da verificare» non erano visibili nel video del piano: confermali con la tua coach."] },
+    { t: "La progressione", p: [
+      "Nelle settimane 1–3 le ripetizioni salgono di 1 a settimana. Alla settimana 4 si riparte dalle ripetizioni più basse con più carico (e una serie in più negli stacchi rumeni). Nelle settimane 5–6 le ripetizioni salgono ancora."] }
+  ],
+  lorenza: [
+    { t: "Il tuo piano", p: [
+      "Programma di 6 settimane con 2 allenamenti a settimana a corpo intero: **Full body A** e **Full body B**. Lascia almeno un giorno di riposo tra i due.",
+      "Attrezzatura necessaria: una panca piana e manubri fino a 10 kg. Nessun altro attrezzo.",
+      "Full body A: goblet squat, panca piana con manubri, rematore a un braccio su panca, stacchi rumeni, alzate laterali, curl e plank.",
+      "Full body B: squat bulgaro, piegamenti con piedi sulla panca, rematore a busto inclinato, hip thrust su panca, military press, French press e crunch."] },
+    { t: "Come progredire con soli 10 kg", p: [
+      "Con manubri leggeri non si cresce aggiungendo peso, ma rendendo ogni serie più difficile. Il piano lo fa in 4 modi, uno dopo l'altro:",
+      "**Più ripetizioni** (settimana 2 e 5): +2 ripetizioni per serie.",
+      "**Tempo più lento** (settimane 3–6): 3 secondi per scendere, 1 di pausa. Dalla settimana 6, 4 secondi di discesa: molto più duro con lo stesso peso.",
+      "**Più serie** (settimana 4): da 3 a 4 serie.",
+      "**Recuperi più brevi** (settimana 5): meno pausa, più densità.",
+      "Se un esercizio è ancora troppo facile, passa alla versione a un solo arto (es. hip thrust su una gamba) o aggiungi una pausa di 2 secondi nel punto più difficile."] }
+  ]
 };

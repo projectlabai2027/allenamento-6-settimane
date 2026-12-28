@@ -1,23 +1,30 @@
 /* ============================================================
-   App allenamento 6 settimane — PWA vanilla JS (v3)
-   Profili separati: Martina e Lorenzo
+   App allenamento 6 settimane — PWA vanilla JS (v6)
+   Profili separati: Martina e Lorenzo, ognuno con il proprio piano
    ============================================================ */
 (function () {
   "use strict";
 
-  const VERSION = "5.1";
+  const VERSION = "6.0";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
   };
-  const META = "wk6.meta";
+  const META = "wk6.meta", OPTS = "wk6.opts";
   const $app = document.getElementById("app");
   const $rest = document.getElementById("rest");
+
+  /* ---------- opzioni (voce motivazionale) ---------- */
+  let opts = { voice: true };
+  try { opts = Object.assign(opts, JSON.parse(localStorage.getItem(OPTS) || "{}")); } catch (e) {}
+  const saveOpts = () => { try { localStorage.setItem(OPTS, JSON.stringify(opts)); } catch (e) {} };
 
   /* ---------- stato persistente (uno per profilo) ---------- */
   let profile = null;
   let state = null;
   try { const m = JSON.parse(localStorage.getItem(META) || "{}"); if (PROFILES[m.profile]) profile = m.profile; } catch (e) {}
+  const PL = () => PLANS[profile] || PLANS.martina;
+  const SESS = (s) => PL().sessions[s];
   function stateKey() { return "wk6.p." + profile; }
   function loadState() {
     const base = { logs: {}, lastKg: {}, week: 1, health: { height: "", hT: 0, entries: [] } };
@@ -111,6 +118,7 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
   window.addEventListener("online", pull);
   setInterval(() => { if (!document.hidden) pull(); }, 45000);
+
   function setProfile(p) {
     profile = p; state = p ? loadState() : null;
     try { localStorage.setItem(META, JSON.stringify({ profile: p })); } catch (e) {}
@@ -120,6 +128,7 @@
     const P = PROFILES[profile] || PROFILES.martina, r = document.documentElement.style;
     r.setProperty("--c1", P.a); r.setProperty("--c2", P.b);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = P.a;
+    Rig.setWho(P.g);
   }
   if (profile) state = loadState();
   applyTheme();
@@ -129,8 +138,10 @@
 
   /* ---------- helper ---------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   const mmss = (s) => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
   const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const at = (v, w) => (Array.isArray(v) ? v[w - 1] : v);
   const IC = {
     back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
     swap: '<svg class="i" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>',
@@ -139,41 +150,55 @@
     gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
     heart: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0112 6.6 5.4 5.4 0 0121.3 12C19 16.4 12 21 12 21z"/></svg>',
     cloud: '<svg class="i" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 10a4 4 0 01-1 8z"/></svg>',
-    trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+    trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    book: '<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/></svg>',
+    mic: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'
   };
 
-  let intervals = [];
-  function clearAnims() { intervals.forEach(clearInterval); intervals = []; }
-
-  /* ---------- animazioni ---------- */
-  function alzateSVG(sz) {
-    return `<svg class="alz" viewBox="0 0 200 260" aria-label="Alzate laterali">
-      <circle cx="100" cy="42" r="20" fill="#d9d9e3"/>
-      <rect x="82" y="66" width="36" height="84" rx="14" fill="#8e8ea6"/>
-      <rect x="84" y="148" width="14" height="86" rx="7" fill="#6c6c86"/>
-      <rect x="102" y="148" width="14" height="86" rx="7" fill="#6c6c86"/>
-      <g class="arm l" style="transform-origin:86px 78px"><rect x="78" y="76" width="10" height="70" rx="5" fill="var(--c1)"/><rect x="68" y="140" width="28" height="12" rx="5" fill="#33334a"/></g>
-      <g class="arm r" style="transform-origin:114px 78px"><rect x="112" y="76" width="10" height="70" rx="5" fill="var(--c1)"/><rect x="104" y="140" width="28" height="12" rx="5" fill="#33334a"/></g>
-    </svg>`;
-  }
+  /* ---------- animazioni (figura animata) ---------- */
+  function clearAnims() { Rig.stopAll(); }
   function animEl(id) {
-    const e = EX[id];
     const box = h(`<div class="anim"></div>`);
-    if (e.svg === "alzate") { box.innerHTML = alzateSVG(); box.classList.add("svg"); return box; }
-    const v = document.createElement("video");
-    v.src = "vid/" + id + ".mp4"; v.poster = "img/" + id + "_1.jpg";
-    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
-    v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-label", e.name);
-    v.addEventListener("canplay", () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
-    v.addEventListener("click", () => { v.paused ? v.play() : v.pause(); });
-    box.appendChild(v);
+    Rig.mount(box, id);
+    box.setAttribute("role", "img"); box.setAttribute("aria-label", "Animazione: " + EX[id].name);
     return box;
   }
-  function thumbHTML(id, n) {
-    const e = EX[id];
-    const inner = e.svg ? alzateSVG() : `<img src="img/${id}_1.jpg" alt="" loading="lazy">`;
-    return `<span class="thumb" style="${e.svg ? "background:var(--soft)" : ""}">${inner}<b class="n">${n}</b></span>`;
+  function thumbHTML(id, n) { return `<span class="thumb">${Rig.thumb(id)}<b class="n">${n}</b></span>`; }
+
+  /* ---------- voce motivazionale ---------- */
+  const MOT = {
+    start: ["Si parte, {n}! Concentrati sul movimento.", "Respira e controlla ogni ripetizione.", "Dai {n}, ce la puoi fare!"],
+    hold: ["Tieni duro, {n}! Addome in tensione.", "Respira e resta stabile: ci sei!"],
+    mob: ["Muoviti con calma, senti i muscoli che si scaldano.", "Respira profondamente e vai con fluidità."],
+    half: ["Metà strada: continua così!", "Stai andando benissimo, {n}."],
+    last: ["Ultimi secondi, non mollare!", "Ancora poco, dai che ci sei!"],
+    end: ["Ottimo lavoro, {n}!", "Fatto! Un passo avanti verso il tuo obiettivo."],
+    rest: ["Recupera e respira profondamente.", "Scuoti le braccia e rilassa le spalle.", "Bevi un sorso d'acqua se ti serve."],
+    rest10: ["Dieci secondi: preparati alla prossima serie."],
+    restEnd: ["Si riparte, {n}! Concentrazione.", "Tocca a te!"],
+    set: ["Serie completata!", "Ottimo, {n}!", "Così si fa!", "Bel lavoro!"],
+    ex: ["Esercizio completato, grande {n}!", "Un altro esercizio in archivio. Continua così!"],
+    done: ["Allenamento completato! Grande lavoro, {n}!"]
+  };
+  const pick = (k) => { const a = MOT[k]; return a[Math.floor(Math.random() * a.length)].replace("{n}", (PROFILES[profile] || PROFILES.martina).name); };
+  let toastT = null;
+  function say(text) {
+    if (!opts.voice || !("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "it-IT"; u.rate = 1.02; u.pitch = 1;
+      const v = speechSynthesis.getVoices().find((x) => /^it/i.test(x.lang)); if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
   }
+  function toast(text, speak) {
+    let t = document.getElementById("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+    t.textContent = text; t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200);
+    if (speak !== false) say(text);
+  }
+  if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); } catch (e) {} }
 
   /* ---------- timer ---------- */
   let timer = null, tick = null;
@@ -184,32 +209,59 @@
     } catch (e) {}
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
-  function startTimer(secs, label, onEnd) {
-    timer = { end: Date.now() + secs * 1000, label, onEnd };
+  function startTimer(secs, label, onEnd, kind) {
+    kind = kind || "hold";
+    timer = { end: Date.now() + secs * 1000, total: secs, label, onEnd, kind, f: {} };
+    const m = pick(kind === "rest" ? "rest" : kind === "mob" ? "mob" : "start");
+    timer.msg = m; say(m);
     clearInterval(tick); tick = setInterval(renderTimer, 250); renderTimer();
   }
   function stopTimer() { timer = null; clearInterval(tick); $rest.classList.remove("on"); $rest.innerHTML = ""; }
+  function setTimerMsg(m) { if (timer) { timer.msg = m; const el = $rest.querySelector("#rm"); if (el) el.textContent = m; } say(m); }
   function renderTimer() {
     if (!timer) return;
-    const left = Math.ceil((timer.end - Date.now()) / 1000);
-    if (left <= 0) { const cb = timer.onEnd; stopTimer(); beep(); if (cb) cb(); return; }
+    const left = Math.ceil((timer.end - Date.now()) / 1000), t = timer;
+    if (left <= 0) {
+      const cb = t.onEnd, kind = t.kind; stopTimer(); beep();
+      toast(pick(kind === "rest" ? "restEnd" : "end"));
+      if (cb) cb(); return;
+    }
+    if (t.kind === "rest") { if (left <= 10 && t.total > 20 && !t.f.r10) { t.f.r10 = 1; setTimerMsg(pick("rest10")); } }
+    else {
+      if (left <= t.total / 2 && t.total >= 40 && !t.f.half) { t.f.half = 1; setTimerMsg(pick("half")); }
+      if (left <= 5 && t.total >= 20 && !t.f.last) { t.f.last = 1; setTimerMsg(pick("last")); }
+    }
     if (!$rest.classList.contains("on")) {
       $rest.classList.add("on");
-      $rest.innerHTML = `<div><b id="rl"></b><span id="rt"></span></div><div class="rb"><button data-a="p15">+15s</button><button data-a="skip">Salta</button></div>`;
+      $rest.innerHTML = `<div class="rl"><b id="rl"></b><span id="rt"></span><em id="rm"></em></div><div class="rb"><button data-a="p15">+15s</button><button data-a="skip">Salta</button></div>`;
     }
-    $rest.querySelector("#rl").textContent = timer.label;
+    $rest.querySelector("#rl").textContent = t.label;
     $rest.querySelector("#rt").textContent = mmss(left);
+    $rest.querySelector("#rm").textContent = t.msg || "";
   }
   $rest.addEventListener("click", (ev) => {
     const a = ev.target.dataset.a; if (!a || !timer) return;
     if (a === "p15") timer.end += 15000; else stopTimer();
   });
 
-  /* ---------- progressi ---------- */
-  const itemCount = (s) => SESSIONS[s].items.length;
+  /* ---------- progressi e stime ---------- */
+  const itemCount = (s) => SESS(s).items.length;
   function doneCount(w, s) {
-    let n = 0; SESSIONS[s].items.forEach((_, i) => { if ((state.logs[key(w, s, i)] || {}).done) n++; }); return n;
+    let n = 0; SESS(s).items.forEach((_, i) => { if ((state.logs[key(w, s, i)] || {}).done) n++; }); return n;
   }
+  function estMin(it, w) {
+    if (it.kind === "mob") return it.secs / 60;
+    if (it.kind === "warmup") return 3;
+    const n = at(it.sets, w), rest = at(it.rest, w) || 0;
+    const work = it.kind === "time" ? at(it.secs, w) / 60 : 0.75;
+    const side = it.side ? 1.6 : 1;
+    return n * work * side + Math.max(0, n - 1) * rest / 60 + 0.5;
+  }
+  const PHASE = {
+    warm: { n: "Riscaldamento", d: "Consigliato · puoi accorciarlo se hai poco tempo" },
+    act: { n: "Attivazione", d: "Consigliato · prepara i muscoli del lavoro principale" },
+    main: { n: "Allenamento principale", d: "Da completare" }
+  };
 
   /* ---------- schermata: scelta profilo ---------- */
   function renderPicker() {
@@ -224,7 +276,7 @@
       return `<button class="who" data-p="${id}"><span class="av" style="--a:${P.a};--b:${P.b}">${P.name[0]}</span>
         <span><b>${P.name}</b><small>${done ? done + " esercizi completati" : "Nessun progresso ancora"}</small></span><span class="go">›</span></button>`;
     }).join("");
-    $app.innerHTML = `<div class="pick"><h1>Chi si allena?</h1><p>Ogni profilo ha i suoi progressi e i suoi carichi.</p>${cards}
+    $app.innerHTML = `<div class="pick"><h1>Chi si allena?</h1><p>Ogni profilo ha il suo piano, i suoi progressi e i suoi carichi.</p>${cards}
       <div class="foot">Versione ${VERSION}</div></div>`;
     $app.querySelectorAll(".who").forEach((b) => b.onclick = () => { setProfile(b.dataset.p); location.hash = "#/"; renderHome(); pull(); });
   }
@@ -243,8 +295,9 @@
     }).join("");
     const card = (s) => {
       const d = doneCount(w, s), n = itemCount(s), p = Math.round((d / n) * 100);
+      const mins = Math.round(SESS(s).items.reduce((a, it) => a + estMin(it, w), 0) / 5) * 5;
       return `<a class="card sess" href="#/w/${w}/${s}"><div class="badge">${s}</div>
-        <div class="grow"><h3>${SESSIONS[s].title}</h3><p>${SESSIONS[s].sub} · ${n} esercizi</p>
+        <div class="grow"><h3>${SESS(s).title}</h3><p>${SESS(s).sub} · ${n} esercizi · ~${mins} min</p>
         <div class="pg-bar"><span style="width:${p}%"></span></div></div>
         <div class="cnt ${d === n ? "full" : ""}">${d === n ? "✓" : d + "/" + n}</div></a>`;
     };
@@ -253,31 +306,39 @@
       <section class="hero"><span class="deco"></span><div class="row" style="position:relative;z-index:2"><small>${P.g === "m" ? "Bentornato" : "Bentornata"}</small>
         <div class="menuwrap"><button class="gear" id="gear" aria-label="Impostazioni" aria-expanded="false">${IC.gear}</button>
         <div class="menu" id="menu" hidden>
+          <a href="#/guida">${IC.book} Guida all'allenamento</a>
           <a href="#/salute">${IC.heart} Salute fisica</a>
           <a href="#/sync">${IC.cloud} Sincronizzazione</a>
+          <button id="voice">${IC.mic} Voce motivazionale: <b id="voicest">${opts.voice ? "attiva" : "spenta"}</b></button>
           <a href="#/profili">${IC.swap} Cambia profilo</a>
           <hr><button id="reset" class="danger">${IC.trash} Azzera progressi allenamenti</button>
         </div></div></div>
         <div class="row" style="margin-top:2px"><div><h1>Ciao ${P.name}</h1>
         <p>Piano di 6 settimane · 2 allenamenti a settimana</p></div>
         <div class="ring"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="34"/><circle class="pg" cx="40" cy="40" r="34" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div></div>
-        <div style="margin-top:12px;font-size:13px;opacity:.9">${sessDone} esercizi completati su ${all}</div></section>
+        <div style="margin-top:12px;font-size:13px;opacity:.9">${sessDone} ${sessDone === 1 ? "esercizio completato" : "esercizi completati"} su ${all} · ${PL().equip}</div></section>
       <a class="syncpill" id="syncpill" href="#/sync">${syncLabel()}</a>
       <div class="sec">Settimana</div>
       <div class="weeks">${weeks}</div>
-      <div class="tip"><b>Settimana ${w}</b><p>${WEEK_NOTES[w]}</p></div>
+      <div class="tip"><b>Settimana ${w}</b><p>${PL().weekNotes[w]}</p></div>
       <div class="sec">Allenamenti</div>
       ${card("A")}${card("B")}
       <div class="sec">Salute fisica</div>
       <a class="card health-card" href="#/salute"><div class="hico">${IC.heart}</div>
         <div class="grow">${hh}</div><div class="cnt">›</div></a>
-      <div class="tip"><b>Come progredire</b><p>Quando completi tutte le serie al massimo delle ripetizioni previste con tecnica pulita, aumenta il carico di 1–2 kg. I kg che inserisci vengono ricordati per la volta successiva.</p></div>
+      <a class="card health-card" href="#/guida"><div class="hico">${IC.book}</div>
+        <div class="grow"><b>Guida all'allenamento</b><p class="muted" style="margin:2px 0 0">Come funziona il piano, cosa è facoltativo, come progredire.</p></div><div class="cnt">›</div></a>
       <div class="foot">Versione ${VERSION}</div>`;
     $app.querySelector(".weeks").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return; state.week = +b.dataset.w; save(); renderHome();
     });
     const gear = $app.querySelector("#gear"), menu = $app.querySelector("#menu");
     gear.onclick = (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; gear.setAttribute("aria-expanded", String(!menu.hidden)); };
+    $app.querySelector("#voice").onclick = (ev) => {
+      ev.stopPropagation(); opts.voice = !opts.voice; saveOpts();
+      $app.querySelector("#voicest").textContent = opts.voice ? "attiva" : "spenta";
+      if (opts.voice) say("Voce motivazionale attiva. Si parte, " + P.name + "!"); else if ("speechSynthesis" in window) speechSynthesis.cancel();
+    };
     $app.querySelector("#reset").onclick = () => {
       menu.hidden = true;
       if (!confirm("Azzerare TUTTI i progressi degli allenamenti di " + P.name + "? I dati di salute fisica non vengono toccati.")) return;
@@ -290,6 +351,16 @@
     const m = document.getElementById("menu"); if (!m || m.hidden) return;
     if (!e.target.closest("#menu")) { m.hidden = true; const g = document.getElementById("gear"); if (g) g.setAttribute("aria-expanded", "false"); }
   });
+
+  /* ---------- guida ---------- */
+  function renderGuide() {
+    clearAnims(); stopTimer();
+    const P = PROFILES[profile];
+    const secs = (GUIDE_BY[profile] || []).concat(GUIDE_COMMON);
+    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Guida all'allenamento</h1><p>${P.name} · ${PL().equip}</p></header>` +
+      secs.map((s) => `<section class="card pad guide"><h3>${esc(s.t)}</h3>${s.p.map((x) => `<p>${md(x)}</p>`).join("")}</section>`).join("") +
+      `<div class="foot">Versione ${VERSION}</div>`;
+  }
 
   /* ---------- salute fisica ---------- */
   const HFIELDS = [["peso", "Peso", "kg"], ["vita", "Vita", "cm"], ["fianchi", "Fianchi", "cm"], ["petto", "Torace", "cm"], ["braccio", "Braccio", "cm"], ["coscia", "Coscia", "cm"], ["grasso", "Massa grassa", "%"]];
@@ -363,19 +434,35 @@
   /* ---------- schermata: allenamento ---------- */
   function renderWorkout(w, s) {
     clearAnims(); stopTimer();
-    const S = SESSIONS[s];
+    const S = SESS(s);
     $app.innerHTML = `
       <header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a>
         <h1>${S.title} · Sett. ${w}</h1><p>${PROFILES[profile].name} · ${S.sub}</p>
         <div class="pg-bar"><span id="gp"></span></div></header>
       <div id="list"></div>`;
     const list = $app.querySelector("#list");
-    S.items.forEach((it, i) => list.appendChild(itemCard(w, s, i, it)));
-    updateProgress(w, s);
+    let ph = null;
+    S.items.forEach((it, i) => {
+      if (it.ph !== ph) {
+        ph = it.ph;
+        const mins = Math.round(S.items.filter((x) => x.ph === ph).reduce((a, x) => a + estMin(x, w), 0));
+        list.appendChild(h(`<div class="phase ${ph}"><b>${PHASE[ph].n}</b><span>~${mins} min</span><em>${PHASE[ph].d}</em></div>`));
+      }
+      list.appendChild(itemCard(w, s, i, it));
+    });
+    updateProgress(w, s, true);
   }
-  function updateProgress(w, s) {
+  function updateProgress(w, s, silent) {
     const d = doneCount(w, s), n = itemCount(s);
     const g = $app.querySelector("#gp"); if (g) g.style.width = (d / n) * 100 + "%";
+    if (!silent && d === n) celebrate();
+  }
+  function celebrate() {
+    const m = pick("done");
+    const o = h(`<div class="cele"><div class="cc"><div class="em">🏆</div><h2>Allenamento completato!</h2><p>${esc(m)}</p><button class="btn" id="cok">Chiudi</button></div></div>`);
+    document.body.appendChild(o);
+    o.querySelector("#cok").onclick = () => o.remove();
+    say(m);
   }
 
   function itemCard(w, s, i, it) {
@@ -386,9 +473,12 @@
     let chips = "";
     if (it.kind === "mob") chips = `<i>${mmss(it.secs)} min</i><i>${it.list.length} esercizi</i>`;
     else if (it.kind === "warmup") chips = `<i>1–2 serie leggere</i>`;
-    else if (it.kind === "time") chips = `<i>${it.secs[w - 1]} secondi</i>`;
-    else chips = `<i>${it.sets[w - 1]} × ${it.reps[w - 1]}</i>` + (it.rest ? `<i>rec ${mmss(it.rest)}</i>` : "");
+    else if (it.kind === "time") chips = `<i>${at(it.sets, w)} × ${at(it.secs, w)} sec</i>`;
+    else chips = `<i>${at(it.sets, w)} × ${at(it.reps, w)}${it.side ? " per lato" : ""}</i>`;
+    if (it.tempo) chips += `<i>tempo ${at(it.tempo, w)}</i>`;
+    if (at(it.rest, w)) chips += `<i>rec ${mmss(at(it.rest, w))}</i>`;
     if (it.assumed) chips += `<i class="warn">da verificare</i>`;
+    if (L.skipped) chips += `<i class="warn">saltato</i>`;
 
     const card = h(`<article class="card ex ${L.done ? "done" : ""}">
       <button class="head" aria-expanded="false">
@@ -404,18 +494,31 @@
       card.classList.toggle("open", open);
       if (open && !built) { build(); built = true; }
     };
-    function setDone(v) { L.done = v; touch(L); save(); card.classList.toggle("done", v); updateProgress(w, s); }
+    function setDone(v, skipped) {
+      L.done = v; L.skipped = v ? !!skipped : false; touch(L); save(); card.classList.toggle("done", v);
+      const sk = card.querySelector(".chips i.sk"); if (sk) sk.remove();
+      if (v && skipped) card.querySelector(".chips").insertAdjacentHTML("beforeend", `<i class="warn sk">saltato</i>`);
+      updateProgress(w, s);
+      if (v && !skipped && it.ph === "main") toast(pick("ex"));
+    }
     function build() { if (it.kind === "mob") buildMob(); else if (it.kind === "warmup") buildWarmup(); else buildReps(); }
 
-    function doneButton() {
+    function actions() {
+      const wrap = h(`<div class="acts"></div>`);
       const b = h(`<button class="btn ${L.done ? "ghost" : ""}">${L.done ? "Segna come da fare" : IC.check + " Segna come fatto"}</button>`);
-      b.onclick = () => { setDone(!L.done); b.innerHTML = L.done ? "Segna come da fare" : IC.check + " Segna come fatto"; b.classList.toggle("ghost", L.done); };
-      return b;
+      b.onclick = () => { setDone(!L.done, false); b.innerHTML = L.done ? "Segna come da fare" : IC.check + " Segna come fatto"; b.classList.toggle("ghost", L.done); };
+      wrap.appendChild(b);
+      if (it.ph !== "main") {
+        const k = h(`<button class="btn ghost">Salta questo esercizio</button>`);
+        k.onclick = () => { setDone(true, true); b.innerHTML = "Segna come da fare"; b.classList.add("ghost"); };
+        wrap.appendChild(k);
+      }
+      return wrap;
     }
     function buildMob() {
       if (it.note) body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
       const tb = h(`<button class="btn">${IC.play} Avvia timer ${mmss(it.secs)}</button>`);
-      tb.onclick = () => startTimer(it.secs, "Mobilità", () => {});
+      tb.onclick = () => startTimer(it.secs, it.label, () => {}, "mob");
       body.appendChild(tb);
       it.list.forEach((id, k) => {
         const e = EX[id];
@@ -426,14 +529,14 @@
         sub.querySelector(".media").appendChild(animEl(id));
         body.appendChild(sub);
       });
-      body.appendChild(doneButton());
+      body.appendChild(actions());
     }
     function buildWarmup() {
       body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
       const e = EX[it.target];
       body.appendChild(h(`<div class="lbl">Esercizio di riferimento · ${esc(e.name)}</div>`));
       const m = h(`<div class="media"></div>`); m.appendChild(animEl(it.target)); body.appendChild(m);
-      body.appendChild(doneButton());
+      body.appendChild(actions());
     }
     function buildReps() {
       const e = EX[it.ex];
@@ -441,30 +544,33 @@
       body.appendChild(h(`<div class="lbl">Come si esegue</div>`));
       body.appendChild(h(`<p class="how">${esc(e.how)}</p>`));
       body.appendChild(h(`<ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`));
+      if (it.tempo) body.appendChild(h(`<p class="muted"><b>Tempo ${at(it.tempo, w)}:</b> ${esc(tempoText(at(it.tempo, w)))}</p>`));
       if (it.note) body.appendChild(h(`<p class="muted"><b>Nota:</b> ${esc(it.note)}</p>`));
       if (it.assumed) body.appendChild(h(`<p class="muted">Nel video questo esercizio non era visibile: è un'ipotesi.</p>`));
-      const n = it.sets[w - 1], isT = it.kind === "time";
-      body.appendChild(h(`<div class="lbl">Serie</div>`));
+      const n = at(it.sets, w), isT = it.kind === "time", rest = at(it.rest, w);
+      body.appendChild(h(`<div class="lbl">Serie${it.side ? " (ripetizioni per lato)" : ""}</div>`));
       const tbl = h(`<div class="sets"></div>`);
       for (let k = 0; k < n; k++) {
         const S_ = L.sets[k] || (L.sets[k] = { kg: "", reps: "", done: false });
-        const target = isT ? it.secs[w - 1] + "s" : it.reps[w - 1];
+        const target = isT ? at(it.secs, w) + "s" : at(it.reps, w);
         const kgPh = state.lastKg[it.ex] || "kg";
-        const row = h(`<div class="sr ${isT ? "t" : ""}"><span class="sn">${k + 1}</span>
-          <div class="fld"><small>Kg</small><input inputmode="decimal" class="kg" placeholder="${esc(kgPh)}" value="${esc(S_.kg)}" aria-label="Kg serie ${k + 1}"></div>
+        const showKg = !it.bw && !isT;
+        const row = h(`<div class="sr ${isT ? "t" : ""} ${showKg ? "" : "nokg"}"><span class="sn">${k + 1}</span>
+          ${showKg ? `<div class="fld"><small>Kg</small><input inputmode="decimal" class="kg" placeholder="${esc(kgPh)}" value="${esc(S_.kg)}" aria-label="Kg serie ${k + 1}"></div>` : ""}
           ${isT ? `<div class="fld"><small>Tempo</small><input disabled value="${target}"></div><button class="go" aria-label="Avvia timer">${IC.play}</button>`
                 : `<div class="fld"><small>Rip. (${target})</small><input inputmode="numeric" class="rp" placeholder="${target}" value="${esc(S_.reps)}" aria-label="Ripetizioni serie ${k + 1}"></div>`}
           <button class="chk ${S_.done ? "on" : ""}" aria-label="Serie ${k + 1} completata">${IC.check}</button></div>`);
         const kg = row.querySelector(".kg"), rp = row.querySelector(".rp"), chk = row.querySelector(".chk"), go = row.querySelector(".go");
-        kg.oninput = () => { S_.kg = kg.value; touch(L); save(); };
+        if (kg) kg.oninput = () => { S_.kg = kg.value; touch(L); save(); };
         if (rp) rp.oninput = () => { S_.reps = rp.value; touch(L); save(); };
-        if (go) go.onclick = () => startTimer(it.secs[w - 1], e.name, () => { S_.done = true; chk.classList.add("on"); touch(L); afterCheck(); });
+        if (go) go.onclick = () => startTimer(at(it.secs, w), e.name, () => { S_.done = true; chk.classList.add("on"); touch(L); afterCheck(); }, "hold");
         chk.onclick = () => {
           S_.done = !S_.done; touch(L); chk.classList.toggle("on", S_.done);
           if (S_.done) {
             if (S_.kg) state.lastKg[it.ex] = S_.kg;
-            if (rp && !S_.reps) { S_.reps = String(it.reps[w - 1]); rp.value = S_.reps; }
-            if (it.rest && k < n - 1) startTimer(it.rest, "Recupero", null);
+            if (rp && !S_.reps) { S_.reps = String(at(it.reps, w)); rp.value = S_.reps; }
+            if (rest && k < n - 1) startTimer(rest, "Recupero", null, "rest");
+            else if (k < n - 1 || !it.rest) toast(pick("set"));
           }
           afterCheck();
         };
@@ -474,13 +580,17 @@
       function afterCheck() {
         save();
         const all = L.sets.slice(0, n).length === n && L.sets.slice(0, n).every((x) => x && x.done);
-        if (all !== L.done) setDone(all);
+        if (all !== L.done) setDone(all, false);
       }
     }
     return card;
   }
+  function tempoText(t) {
+    const p = String(t).split("-");
+    return `${p[0]} secondi in discesa, ${p[1]} di pausa in basso, ${p[2]} in salita.`;
+  }
 
-  /* ---------- routing ---------- */
+  /* ---------- sincronizzazione (schermata) ---------- */
   function renderSync() {
     clearAnims(); stopTimer();
     const P = PROFILES[profile];
@@ -506,14 +616,17 @@
     };
   }
 
+  /* ---------- routing ---------- */
   function route(keepScroll) {
     const hash = location.hash;
-    if (hash === "#/sync" && profile) { renderSync(); window.scrollTo(0, 0); return; }
-    if (hash === "#/salute" && profile) { renderHealth(); window.scrollTo(0, 0); return; }
-    if (hash === "#/profili" || !profile) { renderPicker(); window.scrollTo(0, 0); return; }
+    const top = () => { if (keepScroll !== true) window.scrollTo(0, 0); };
+    if (hash === "#/profili" || !profile) { renderPicker(); top(); return; }
+    if (hash === "#/sync") { renderSync(); top(); return; }
+    if (hash === "#/salute") { renderHealth(); top(); return; }
+    if (hash === "#/guida") { renderGuide(); top(); return; }
     const m = hash.match(/^#\/w\/(\d)\/([AB])$/);
     if (m) renderWorkout(+m[1], m[2]); else renderHome();
-    if (keepScroll !== true) window.scrollTo(0, 0);
+    top();
   }
   window.addEventListener("hashchange", () => route());
   route();
