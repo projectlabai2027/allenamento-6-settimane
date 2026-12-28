@@ -579,5 +579,6 @@
   }
   const muscles = (id) => ((X[id] && X[id].m) || []).map((t) => MUSCLE_NAMES[t] || t);
 
-  global.Rig = { mount, stopAll, thumb, muscles, has: (id) => !!X[id], ids: () => Object.keys(X), setWho: (w) => { WHO = w === "m" ? "m" : "f"; }, svgFor, _X: X };
+  X.goblet.dbv = true;
+  global.Rig = { _i: { prep, sample, ik, LEN, extent, ease }, mount, stopAll, thumb, muscles, has: (id) => !!X[id], ids: () => Object.keys(X), setWho: (w) => { WHO = w === "m" ? "m" : "f"; }, svgFor, _X: X };
 })(window);

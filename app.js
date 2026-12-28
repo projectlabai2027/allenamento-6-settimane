@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "7.1";
+  const VERSION = "8.0";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
