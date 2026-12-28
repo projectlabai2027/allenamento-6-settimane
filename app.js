@@ -5,12 +5,17 @@
 (function () {
   "use strict";
 
-  const VERSION = "6.1";
+  const VERSION = "6.2";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
   };
-  const META = "wk6.meta", OPTS = "wk6.opts";
+  const META = "wk6.meta", OPTS = "wk6.opts", CHOSEN = "wk6.chosen", HIDDEN_AT = "wk6.hiddenAt";
+  const AWAY_MS = 10 * 60 * 1000;   // dopo 10 minuti in background si richiede di nuovo il profilo
+  // il profilo va scelto a ogni apertura dell'app (la scelta vale solo per la sessione corrente)
+  let chosen = false;
+  try { chosen = sessionStorage.getItem(CHOSEN) === "1"; } catch (e) {}
+  const setChosen = (v) => { chosen = v; try { if (v) sessionStorage.setItem(CHOSEN, "1"); else sessionStorage.removeItem(CHOSEN); } catch (e) {} };
   const $app = document.getElementById("app");
   const $rest = document.getElementById("rest");
 
@@ -115,7 +120,12 @@
   function setSyncCode(c) {
     syncCode = c; try { localStorage.setItem(SYNC_KEY, JSON.stringify({ code: c })); } catch (e) {}
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { try { sessionStorage.setItem(HIDDEN_AT, String(Date.now())); } catch (e) {} return; }
+    let away = 0; try { away = Date.now() - (+sessionStorage.getItem(HIDDEN_AT) || Date.now()); } catch (e) {}
+    if (chosen && away > AWAY_MS) { setChosen(false); stopTimer(); route(); return; }
+    pull();
+  });
   window.addEventListener("online", pull);
   setInterval(() => { if (!document.hidden) pull(); }, 45000);
 
@@ -280,11 +290,11 @@
         done = Object.values(st.logs || {}).filter((l) => l.done).length;
       } catch (e) {}
       return `<button class="who" data-p="${id}"><span class="av" style="--a:${P.a};--b:${P.b}">${P.name[0]}</span>
-        <span><b>${P.name}</b><small>${done ? done + " esercizi completati" : "Nessun progresso ancora"}</small></span><span class="go">›</span></button>`;
+        <span><b>${P.name}</b><small>${done ? done + " esercizi completati" : "Nessun progresso ancora"}${id === profile ? " · ultimo accesso" : ""}</small></span><span class="go">›</span></button>`;
     }).join("");
     $app.innerHTML = `<div class="pick"><h1>Chi si allena?</h1><p>Ogni profilo ha il suo piano, i suoi progressi e i suoi carichi.</p>${cards}
       <div class="foot">Versione ${VERSION}</div></div>`;
-    $app.querySelectorAll(".who").forEach((b) => b.onclick = () => { setProfile(b.dataset.p); location.hash = "#/"; renderHome(); pull(); });
+    $app.querySelectorAll(".who").forEach((b) => b.onclick = () => { setChosen(true); setProfile(b.dataset.p); location.hash = "#/"; renderHome(); window.scrollTo(0, 0); pull(); });
   }
 
   /* ---------- schermata: home ---------- */
@@ -628,7 +638,7 @@
   function route(keepScroll) {
     const hash = location.hash;
     const top = () => { if (keepScroll !== true) window.scrollTo(0, 0); };
-    if (hash === "#/profili" || !profile) { renderPicker(); top(); return; }
+    if (hash === "#/profili" || !profile || !chosen) { renderPicker(); top(); return; }
     if (hash === "#/sync") { renderSync(); top(); return; }
     if (hash === "#/salute") { renderHealth(); top(); return; }
     if (hash === "#/guida") { renderGuide(); top(); return; }
