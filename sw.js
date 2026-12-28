@@ -1,5 +1,5 @@
 // Service worker: cache-first per funzionare offline in palestra
-const CACHE = "wk6-v5";
+const CACHE = "wk6-v6";
 const FILES = ["./", "index.html", "style.css", "data.js", "config.js", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const IMGS = {
@@ -9,7 +9,10 @@ const IMGS = {
 for (const [k, n] of Object.entries(IMGS)) { FILES.push("img/" + k + "_1.jpg"); FILES.push("vid/" + k + ".mp4"); }
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // "reload" = ignora la cache HTTP del browser, così si scaricano sempre i file aggiornati
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) =>
+    fetch(f, { cache: "reload" }).then((r) => { if (!r.ok) throw new Error(f); return c.put(f, r); })
+  ))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -42,7 +45,7 @@ self.addEventListener("fetch", (e) => {
   const media = /.(mp4|jpg|png)$/.test(new URL(req.url).pathname);
   if (media) { e.respondWith(caches.match(req).then((r) => r || fetch(req))); return; }
   // codice e pagine: prima la rete (aggiornamenti subito), poi la cache se offline
-  e.respondWith(fetch(req).then((res) => {
+  e.respondWith(fetch(req.url, { cache: "no-cache" }).then((res) => {
     const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res;
   }).catch(() => caches.match(req)));
 });

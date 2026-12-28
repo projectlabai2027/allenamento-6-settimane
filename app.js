@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "5.0";
+  const VERSION = "5.1";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -520,7 +520,7 @@
   pull();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
     // ricarica una volta sola quando un nuovo service worker prende il controllo
     let reloaded = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
