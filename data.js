@@ -127,7 +127,7 @@ const EX = {
 
 /* Warm-up: elenco degli esercizi di mobilità */
 const MOB_LOWER = ["calci", "gatto", "seduta", "squat", "affondo_basso", "crunch"];
-const MOB_UPPER = ["spalle", "apertura", "wall", "swing", "wgs"];
+const MOB_UPPER = ["wgs", "spalle", "apertura", "wall", "swing"];
 
 /* ---------- PROGRESSIONE (6 settimane) ----------
    Regola: nei blocchi settimane 1-3 e 4-6 le ripetizioni salgono di +1 a settimana;
@@ -257,9 +257,8 @@ const PLANS = {
         title: "Allenamento B", sub: "Schiena e gambe",
         items: [
           { ph: "warm", kind: "mob", label: "Mobilità lower", list: MOB_LOWER, secs: 240, note: MOB_NOTE },
-          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, assumed: true,
-            note: "Nel video questo punto non era visibile: ho ripreso la mobilità upper dell'allenamento A." },
-          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [1,1,1,1,1,1], reps: [25,25,28,28,30,30], rest: 0, assumed: true },
+          { ph: "warm", kind: "mob", label: "Mobilità upper", list: MOB_UPPER, secs: 240, note: MOB_NOTE },
+          { ph: "act", ex: "plank", kind: "time", sets: [1,1,1,1,1,1], secs: [50,50,55,55,60,60], rest: 0 },
           { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "rem_gym",
             note: "Prima di iniziare, fai 1-2 serie leggere del primo esercizio (8-10 ripetizioni, senza arrivare a cedimento). Non contarle come serie allenanti." },
           { ph: "main", ex: "rem_gym", kind: "reps", sets: [4,4,4,4,4,4], reps: REPS_STD(6), rest: 150 },
@@ -355,7 +354,7 @@ const GUIDE_BY = {
     { t: "Il tuo piano", p: [
       "Programma di 6 settimane con 4 allenamenti a settimana: 2 di forza, **A** (glutei e spalle) e **B** (schiena e gambe), e 2 di **corsa** (Corsa 1 e Corsa 2). Un esempio di settimana: A, corsa, B, corsa, con almeno un giorno di riposo ogni tanto.",
       "Allenamento A: mobilità lower e upper, glute bridge, plank, serie di riscaldamento, poi 5 esercizi principali (kas glute bridge, rematore su panca, stacchi rumeni monopodalici, military press, kickback con elastico).",
-      "Allenamento B: mobilità, glute bridge, serie di riscaldamento, poi 5 esercizi principali (rematore con manubri, stacchi rumeni, alzate laterali, affondi statici, French press).",
+      "Allenamento B: mobilità lower e upper, plank, serie di riscaldamento, poi 5 esercizi principali (rematore con manubri, stacchi rumeni, alzate laterali, affondi statici, French press).",
       "Gli esercizi segnati «da verificare» non erano visibili nel video del piano: confermali con la tua coach."] },
     { t: "Corsa da zero: come funziona", p: [
       "Parti con tratti di corsa leggera alternati a camminata: la settimana 1 sono 8 volte 1 minuto di corsa e 2 di camminata, e a ogni settimana i tratti di corsa si allungano fino a 10 minuti. Ogni uscita comincia con 5 minuti di camminata veloce e finisce con 5 di defaticamento.",
