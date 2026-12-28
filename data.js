@@ -361,6 +361,10 @@ const GUIDE_BY = {
       "Il ritmo giusto è quello da chiacchierata: se non riesci a dire una frase intera, rallenta. Non serve correre veloce, serve costanza. Se una settimana è troppo dura, ripeti quella precedente.",
       "L'app ti guida con un timer a voce che dice quando correre e quando camminare. Tieni lo schermo acceso (l'app prova a farlo da sola) e metti le cuffie.",
       "Alla fine puoi inserire i chilometri percorsi. Se hai dolore alle ginocchia o alle caviglie, fermati e consulta un medico o un fisioterapista."] },
+    { t: "Diario allenamenti", p: [
+      "Nel **Diario** (menu ⚙ o riquadro nella home) registri i dati reali di ogni seduta: durata, distanza, battito medio e massimo, calorie e sforzo percepito. Li leggi dall'app Fitness o Salute del tuo iPhone / Apple Watch e li riporti qui.",
+      "Dentro ogni allenamento trovi anche il pulsante **«Aggiungi i dati di questo allenamento»**, che apre il diario già compilato con la seduta e la settimana giusta.",
+      "Il diario si sincronizza tra i tuoi dispositivi come i progressi e mostra il riepilogo della settimana e i minuti per ogni settimana del piano."] },
     { t: "La progressione", p: [
       "Nelle settimane 1–3 le ripetizioni salgono di 1 a settimana. Alla settimana 4 si riparte dalle ripetizioni più basse con più carico (e una serie in più negli stacchi rumeni). Nelle settimane 5–6 le ripetizioni salgono ancora."] }
   ],

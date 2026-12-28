@@ -5,9 +5,9 @@
 (function () {
   "use strict";
 
-  const VERSION = "9.2";
+  const VERSION = "9.3";
   const PROFILES = {
-    martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
+    martina: { name: "Martina", g: "f", diary: true, a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
   };
   const META = "wk6.meta", OPTS = "wk6.opts", CHOSEN = "wk6.chosen", HIDDEN_AT = "wk6.hiddenAt";
@@ -32,7 +32,7 @@
   const SESS = (s) => PL().sessions[s];
   function stateKey() { return "wk6.p." + profile; }
   function loadState() {
-    const base = { logs: {}, lastKg: {}, week: 1, health: { height: "", hT: 0, entries: [] } };
+    const base = { logs: {}, lastKg: {}, week: 1, diary: [], health: { height: "", hT: 0, entries: [] } };
     try { return Object.assign(base, JSON.parse(localStorage.getItem(stateKey()) || "{}")); } catch (e) { return base; }
   }
   function save(noPush) {
@@ -95,6 +95,10 @@
     const byId = {}; hl.entries.forEach((e) => { byId[e.id] = e; });
     (hr.entries || []).forEach((e) => { if (!byId[e.id] || (e.t || 0) > (byId[e.id].t || 0)) byId[e.id] = e; });
     hl.entries = Object.values(byId);
+    // diario allenamenti: per id, vince la modifica piu' recente
+    const dm = {}; D().forEach((e) => { dm[e.id] = e; });
+    (rem.diary || []).forEach((e) => { if (!dm[e.id] || (e.t || 0) > (dm[e.id].t || 0)) dm[e.id] = e; });
+    state.diary = Object.values(dm);
   }
   async function pull() {
     if (!syncOn() || pulling) return; pulling = true;
@@ -105,11 +109,11 @@
       if (!r.ok) throw new Error("http " + r.status);
       const d = await r.json();
       const rem = JSON.parse((d.fields && d.fields.data && d.fields.data.stringValue) || "{}");
-      const before = JSON.stringify(state.logs) + JSON.stringify(H());
+      const before = JSON.stringify(state.logs) + JSON.stringify(H()) + JSON.stringify(D());
       mergeRemote(rem); save(true);
       setSyncStatus("ok");
-      if (before !== JSON.stringify(state.logs) + JSON.stringify(H())) { refreshView(); }
-      if (JSON.stringify(rem.logs || {}) !== JSON.stringify(state.logs) || (rem.resetAt || 0) !== (state.resetAt || 0) || JSON.stringify(rem.health || {}) !== JSON.stringify(H())) await push();
+      if (before !== JSON.stringify(state.logs) + JSON.stringify(H()) + JSON.stringify(D())) { refreshView(); }
+      if (JSON.stringify(rem.logs || {}) !== JSON.stringify(state.logs) || (rem.resetAt || 0) !== (state.resetAt || 0) || JSON.stringify(rem.health || {}) !== JSON.stringify(H()) || JSON.stringify(rem.diary || []) !== JSON.stringify(D())) await push();
     } catch (e) { setSyncStatus("err"); }
     pulling = false;
   }
@@ -163,6 +167,7 @@
     trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     book: '<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/></svg>',
     run: '<svg class="i" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2"/><path d="M7 21l3-6 3 2v4M10 15l2-5-4-1-2 3M12 10l3 1 3-2M13 17l2-4"/></svg>',
+    note: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>',
     mic: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'
   };
 
@@ -340,6 +345,7 @@
         <div class="menuwrap"><button class="gear" id="gear" aria-label="Impostazioni" aria-expanded="false">${IC.gear}</button>
         <div class="menu" id="menu" hidden>
           <a href="#/guida">${IC.book} Guida all'allenamento</a>
+          ${P.diary ? `<a href="#/diario">${IC.note} Diario allenamenti</a>` : ""}
           <a href="#/salute">${IC.heart} Salute fisica</a>
           <a href="#/sync">${IC.cloud} Sincronizzazione</a>
           <button id="voice">${IC.mic} Voce motivazionale: <b id="voicest">${opts.voice ? "attiva" : "spenta"}</b></button>
@@ -356,6 +362,9 @@
       <div class="tip"><b>Settimana ${w}</b><p>${PL().weekNotes[w]}</p>${PL().cardioNote ? `<p style="margin-top:6px"><b>Cardio:</b> ${PL().cardioNote(w)}</p>` : ""}</div>
       <div class="sec">Allenamenti</div>
       ${ORD.map(card).join("")}
+      ${P.diary ? `<div class="sec">Diario</div>
+      <a class="card health-card" href="#/diario"><div class="hico">${IC.note}</div>
+        <div class="grow"><b>Diario allenamenti</b><p class="muted" style="margin:2px 0 0">${dLive().length ? dLive().length + (dLive().length === 1 ? " allenamento registrato" : " allenamenti registrati") + " · aggiungi durata, battito e calorie" : "Registra durata, battito e calorie di ogni seduta"}</p></div><div class="cnt">›</div></a>` : ""}
       <div class="sec">Salute fisica</div>
       <a class="card health-card" href="#/salute"><div class="hico">${IC.heart}</div>
         <div class="grow">${hh}</div><div class="cnt">›</div></a>
@@ -384,6 +393,77 @@
     const m = document.getElementById("menu"); if (!m || m.hidden) return;
     if (!e.target.closest("#menu")) { m.hidden = true; const g = document.getElementById("gear"); if (g) g.setAttribute("aria-expanded", "false"); }
   });
+
+  /* ---------- diario allenamenti (dati reali di ogni seduta) ---------- */
+  const D = () => (state.diary || (state.diary = []));
+  const dLive = () => D().filter((e) => !e.del).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.t || 0) - (a.t || 0)));
+  const mondayOf = (ds) => { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+  const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const KIND_LBL = (k, w) => { const s = k !== "X" && SESS(k) ? SESS(k).title : "Altro allenamento"; return s + (k !== "X" && w ? " · Sett. " + w : ""); };
+  const pace = (min, km) => { if (!(min > 0 && km > 0)) return ""; const p = min / km, m = Math.floor(p), s = Math.round((p - m) * 60); return m + "'" + String(s === 60 ? 0 : s).padStart(2, "0") + "\"/km"; };
+
+  function renderDiary(pw, ps) {
+    clearAnims(); stopTimer(); stopCoach(); stopRun();
+    const P = PROFILES[profile], ORD = PL().order || ["A", "B"];
+    const all = dLive(), wk = mondayOf(todayStr());
+    const thisWeek = all.filter((e) => mondayOf(e.date) === wk);
+    const sum = (arr, k) => arr.reduce((a, e) => a + (num(e[k]) || 0), 0);
+    const hrs = thisWeek.map((e) => num(e.hr)).filter((x) => x);
+    const avgHr = hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : null;
+    const tile = (l, v, u) => `<div class="tile"><small>${l}</small><b>${v == null || v === 0 ? "—" : fmt(v) + (u ? " " + u : "")}</b></div>`;
+    // prefill dal collegamento "aggiungi i dati di questo allenamento"
+    const pk = ps && ORD.includes(ps) ? ps : "", pwk = pw || state.week;
+    let preKm = "", preMin = "";
+    if (pk) { const lg = state.logs[key(pwk, pk, 0)]; if (lg && lg.km) preKm = lg.km; const it = SESS(pk).items[0]; if (it && it.kind === "cardio") preMin = String(Math.round(it.plan(pwk).segs.reduce((x, s) => x + s.s, 0) / 60)); }
+    const opts2 = ORD.map((s) => `<option value="${s}"${s === pk ? " selected" : ""}>${esc(SESS(s).title)}</option>`).join("") + `<option value="X"${!pk ? " selected" : ""}>Altro allenamento</option>`;
+    const wopts = [1, 2, 3, 4, 5, 6].map((k) => `<option value="${k}"${k === pwk ? " selected" : ""}>Settimana ${k}</option>`).join("");
+    // minuti per settimana del piano
+    const byW = [1, 2, 3, 4, 5, 6].map((k) => sum(all.filter((e) => +e.w === k), "min"));
+    const mx = Math.max(...byW, 1);
+    const bars = byW.some((v) => v > 0) ? `<div class="card pad"><div class="lbl">Minuti di allenamento per settimana del piano</div><div class="bars">${byW.map((v, i) => `<div class="bar"><span style="height:${Math.round((v / mx) * 100)}%"></span><b>${v || ""}</b><small>S${i + 1}</small></div>`).join("")}</div></div>` : "";
+    const hist = all.map((e) => {
+      const day = new Date(e.date + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      const chips = [e.min ? fmt(num(e.min)) + " min" : "", e.km ? fmt(num(e.km)) + " km" : "", (e.km && e.min) ? pace(num(e.min), num(e.km)) : "", e.hr ? "♥ " + fmt(num(e.hr)) + " bpm" : "", e.hrmax ? "max " + fmt(num(e.hrmax)) : "", e.kcal ? fmt(num(e.kcal)) + " kcal" : "", e.rpe ? "sforzo " + e.rpe + "/10" : ""].filter(Boolean).map((c) => `<i>${esc(c)}</i>`).join("");
+      return `<div class="card hrow dia"><div class="grow"><b>${esc(KIND_LBL(e.k, e.w))}</b><p>${day}</p><div class="chips" style="margin-top:6px">${chips}</div>${e.note ? `<p class="dnote">${esc(e.note)}</p>` : ""}</div><button class="x" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;
+    }).join("");
+    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Diario allenamenti</h1><p>${P.name} · i dati reali di ogni seduta</p></header>
+      <div class="tiles">${tile("Sedute questa settimana", thisWeek.length, "")}${tile("Minuti", sum(thisWeek, "min"), "min")}${tile("Chilometri", sum(thisWeek, "km"), "km")}${tile("Battito medio", avgHr, "bpm")}</div>
+      ${bars}
+      <div class="card pad"><div class="lbl">Aggiungi un allenamento</div>
+        <div class="grid2"><div class="fld2 full"><input id="dd" type="date" value="${todayStr()}" max="${todayStr()}"></div><div class="fld2 full"><select id="dk" class="sel2">${opts2}</select></div></div>
+        <div class="fld2 full"><select id="dw" class="sel2">${wopts}</select></div>
+        <div class="grid2">
+          <div class="fld2"><input data-f="min" inputmode="decimal" placeholder="Durata" value="${esc(preMin)}"><span>min</span></div>
+          <div class="fld2"><input data-f="km" inputmode="decimal" placeholder="Distanza" value="${esc(preKm)}"><span>km</span></div>
+          <div class="fld2"><input data-f="hr" inputmode="numeric" placeholder="Battito medio"><span>bpm</span></div>
+          <div class="fld2"><input data-f="hrmax" inputmode="numeric" placeholder="Battito max"><span>bpm</span></div>
+          <div class="fld2"><input data-f="kcal" inputmode="numeric" placeholder="Calorie"><span>kcal</span></div>
+          <div class="fld2"><select data-f="rpe" class="sel2"><option value="">Sforzo (1–10)</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option>${n}</option>`).join("")}</select></div>
+        </div>
+        <div class="fld2 full"><textarea data-f="note" class="ta" rows="2" placeholder="Note (come ti sei sentita, dolori, sensazioni…)"></textarea></div>
+        <p class="muted">Leggi i dati dall'app Fitness o Salute sul tuo iPhone / Apple Watch e riportali qui.</p>
+        <p id="dmsg" class="muted"></p>
+        <button class="btn" id="dsave">Salva allenamento</button></div>
+      <div class="sec">Storico</div>
+      <div id="dhist">${hist || '<p class="muted" style="margin:4px 6px">Nessun allenamento registrato ancora.</p>'}</div>
+      <div class="foot">Il diario si sincronizza tra i tuoi dispositivi come i progressi.</div>`;
+    $app.querySelector("#dsave").onclick = () => {
+      const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), date: $app.querySelector("#dd").value || todayStr(), k: $app.querySelector("#dk").value, w: +$app.querySelector("#dw").value };
+      let any = false;
+      $app.querySelectorAll("[data-f]").forEach((i) => {
+        const f = i.dataset.f, v = i.value.trim();
+        if (!v) return;
+        if (f === "note") { e.note = v; any = true; } else if (f === "rpe") { e.rpe = v; any = true; } else { const n = num(v); if (n != null) { e[f] = n; any = true; } }
+      });
+      if (!any) { $app.querySelector("#dmsg").textContent = "Inserisci almeno un dato (per esempio la durata)."; return; }
+      D().push(e); save(); toast("Allenamento salvato nel diario!", false); renderDiary();
+    };
+    $app.querySelector("#dhist").onclick = (ev) => {
+      const b = ev.target.closest("[data-del]"); if (!b) return;
+      if (!confirm("Eliminare questo allenamento dal diario?")) return;
+      const e = D().find((x) => x.id === b.dataset.del); if (e) { e.del = true; e.t = Date.now(); save(); renderDiary(); }
+    };
+  }
 
   /* ---------- guida ---------- */
   function renderGuide() {
@@ -472,7 +552,7 @@
     const S = SESS(s);
     $app.innerHTML = `
       <header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a>
-        <h1>${S.title} · Sett. ${w}</h1><p>${PROFILES[profile].name} · ${S.sub}</p>
+        <h1>${S.title} · Sett. ${w}</h1><p>${PROFILES[profile].name} · ${S.sub}</p>${PROFILES[profile].diary ? `<a class="dlink" href="#/diario/${w}/${s}">${IC.note} Aggiungi i dati di questo allenamento</a>` : ""}
         <div class="pg-bar"><span id="gp"></span></div></header>
       <div id="list"></div>`;
     const list = $app.querySelector("#list");
@@ -805,6 +885,8 @@
     if (hash === "#/sync") { renderSync(); top(); return; }
     if (hash === "#/salute") { renderHealth(); top(); return; }
     if (hash === "#/guida") { renderGuide(); top(); return; }
+    const dm = hash.match(/^#\/diario(?:\/(\d)\/([A-D]))?$/);
+    if (dm) { if (PROFILES[profile].diary) { renderDiary(dm[1] ? +dm[1] : 0, dm[2] || ""); top(); } else { location.hash = "#/"; } return; }
     const m = hash.match(/^#\/w\/(\d)\/([A-D])$/);
     if (m) renderWorkout(+m[1], m[2]); else renderHome();
     top();
