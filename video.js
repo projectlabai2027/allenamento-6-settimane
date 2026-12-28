@@ -1,0 +1,95 @@
+/* ============================================================
+   Video degli esercizi: dimostrazioni di coach veri su YouTube,
+   incorporate con il player ufficiale (nessun video e' copiato qui).
+   Stessa API usata in precedenza dal rig 2D/3D.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  const TAL = "The Active Life";
+  const V = {
+    calci: { yt: "UezSaXf9mtI", by: TAL, t: "Front Leg Swing" },
+    gatto: { yt: "4NfUhqnfwqE", by: TAL, t: "Cat Camel" },
+    seduta: { yt: "m51AZSXMvEA", by: TAL, t: "90 90 Hip Switch" },
+    squat: { yt: "t5wQtvHAjEg", by: TAL, t: "Squat Prying" },
+    affondo_basso: { yt: "BqY3vLJUxr8", by: TAL, t: "Half Kneeling Thoracic Rotation" },
+    crunch: { yt: "n3qrvJ_d6yE", by: TAL, t: "Curl Up" },
+    spalle: { yt: "eY_fHyJKIdU", by: TAL, t: "Shoulder CARs" },
+    apertura: { yt: "QdGTI4Lshg4", by: TAL, t: "Prone Y T W" },
+    wall: { yt: "Rz9_io_eLpw", by: TAL, t: "Wall Angels" },
+    swing: { yt: "AsMMF3YWIIM", by: "Live Lean TV", t: "Standing Cross Body Arm Swings" },
+    wgs: { yt: "pO3KPQ5fzJ0", by: TAL, t: "World's Greatest Stretch" },
+    bridge: { yt: "_J7caatQovU", by: TAL, t: "Glute Bridge" },
+    kas: { yt: "6UqXj53fOro", by: TAL, t: "Hip Thrust" },
+    plank: { yt: "bfF8XbmvXd0", by: TAL, t: "Front Plank On Elbows" },
+    rem_panca: { yt: "X-3g-63IRJk", by: TAL, t: "One Arm Bent Over Row" },
+    stacchi_a: { yt: "lI8-igvsnVQ", by: TAL, t: "Dumbbell Single Leg RDL" },
+    press: { yt: "eGKkSbnPUiY", by: "Travis Tarrant", t: "DB Shoulder Press" },
+    kick: { yt: "pdP0uJXvc44", by: "OPEX Fitness", t: "Standing Banded Kickback" },
+    rem_gym: { yt: "ww7gJe0zn1o", by: "Travis Tarrant", t: "DB Bent-Over Row" },
+    stacchi_b: { yt: "19ZXnsRQ2q8", by: TAL, t: "Dual Dumbbell RDL" },
+    affondi: { yt: "DbwkN9oUKvE", by: TAL, t: "Split Squat" },
+    french: { yt: "axFsxHx-ARw", by: "Travis Tarrant", t: "1 Arm DB Overhead Extension" },
+    alzate: { yt: "tx7HZBUH2hE", by: "Travis Tarrant", t: "Lateral Raises" },
+    deadbug: { yt: "AHOFOyQyY7w", by: TAL, t: "Alternating Dead Bug" },
+    goblet: { yt: "DfHFm8uSbe0", by: TAL, t: "Goblet Squat" },
+    benchpress: { yt: "nEZnpsfUnDk", by: "Travis Tarrant", t: "Dumbbell Chest Press" },
+    curl: { yt: "TjzDJ2lp2g8", by: TAL, t: "Dumbbell Bicep Curls" },
+    bulgaro: { yt: "Fmjj7wFJWRE", by: TAL, t: "Bulgarian Split Squat with Dumbbells" },
+    pushup: { yt: "QBlYp-EwHlo", by: "PureGym", t: "Decline Push Up" },
+    hipthrust: { yt: "6UqXj53fOro", by: TAL, t: "Hip Thrust" }
+  };
+  /* per il profilo maschile alcuni esercizi hanno una variante diversa */
+  const V_M = { french: { yt: "cRfvarn2jfU", by: "Travis Tarrant", t: "DB Overhead Extension" } };
+
+  const MUS = {
+    calci: ["femorali", "quadricipiti"], gatto: ["schiena", "addome"], seduta: ["glutei"], squat: ["quadricipiti", "glutei"],
+    affondo_basso: ["quadricipiti", "glutei"], crunch: ["addome"], spalle: ["spalle"], apertura: ["spalle", "schiena"], wall: ["spalle", "schiena"],
+    swing: ["spalle", "petto"], wgs: ["glutei", "quadricipiti"], bridge: ["glutei", "femorali"], kas: ["glutei", "femorali"], plank: ["addome", "spalle"],
+    rem_panca: ["schiena", "bicipiti"], stacchi_a: ["glutei", "femorali"], press: ["spalle", "tricipiti"], kick: ["glutei"], rem_gym: ["schiena", "bicipiti"],
+    stacchi_b: ["femorali", "glutei"], affondi: ["quadricipiti", "glutei"], french: ["tricipiti"], alzate: ["spalle"], deadbug: ["addome"],
+    goblet: ["quadricipiti", "glutei"], benchpress: ["petto", "tricipiti"], curl: ["bicipiti"], bulgaro: ["quadricipiti", "glutei"], pushup: ["petto", "tricipiti"],
+    hipthrust: ["glutei", "femorali"]
+  };
+  const NAMES = { glutei: "Glutei", quadricipiti: "Quadricipiti", femorali: "Femorali", petto: "Petto", schiena: "Dorsali (schiena)", spalle: "Spalle", bicipiti: "Bicipiti", tricipiti: "Tricipiti", addome: "Addome", polpacci: "Polpacci" };
+
+  let male = false;
+  const info = (id) => (male && V_M[id]) || V[id];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function embedSrc(yt) {
+    return "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1&mute=1&loop=1&playlist=" + yt +
+      "&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&controls=1&hl=it";
+  }
+  function playIframe(container, d) {
+    container.textContent = "";
+    const f = document.createElement("iframe");
+    f.src = embedSrc(d.yt); f.title = d.t; f.loading = "lazy";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    container.appendChild(f);
+  }
+  function mount(container, id, o) {
+    const d = info(id);
+    container.style.aspectRatio = "16 / 9";
+    if (!d) { container.innerHTML = '<div class="novid">Video non disponibile</div>'; return {}; }
+    if (o && o.lite) {
+      const b = document.createElement("button"); b.className = "ytl"; b.type = "button";
+      b.style.backgroundImage = "url(https://i.ytimg.com/vi/" + d.yt + "/hqdefault.jpg)";
+      b.setAttribute("aria-label", "Riproduci il video: " + d.t);
+      b.innerHTML = '<span class="ytp"></span><span class="ytc">Tocca per vedere l’esercizio</span>';
+      b.onclick = () => playIframe(container, d);
+      container.appendChild(b);
+    } else playIframe(container, d);
+    return {};
+  }
+
+  global.Rig = {
+    mount,
+    stopAll() {},
+    setWho(w) { male = w === "m"; },
+    thumb(id) { const d = info(id); return d ? '<img class="vt" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + d.yt + '/mqdefault.jpg">' : ""; },
+    credit(id) { const d = info(id); return d ? "Video: <b>" + esc(d.by) + "</b> · “" + esc(d.t) + "” (YouTube)" : ""; },
+    muscles(id) { return (MUS[id] || []).map((t) => NAMES[t] || t); },
+    has: (id) => !!V[id], ids: () => Object.keys(V)
+  };
+})(window);

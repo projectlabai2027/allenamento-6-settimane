@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "8.0";
+  const VERSION = "9.0";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -167,14 +167,14 @@
 
   /* ---------- animazioni (figura animata) ---------- */
   function clearAnims() { Rig.stopAll(); }
-  function animEl(id) {
+  function animEl(id, lite) {
     const wrap = h('<div class="mwrap"></div>');
     const box = h('<div class="anim"></div>');
-    Rig.mount(box, id);
-    box.setAttribute("role", "img"); box.setAttribute("aria-label", "Animazione: " + EX[id].name);
+    Rig.mount(box, id, { lite: !!lite });
     wrap.appendChild(box);
-    const mus = Rig.muscles(id);
-    if (mus.length) wrap.appendChild(h('<div class="mmeta"><div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div></div>"));
+    const cr = Rig.credit(id), mus = Rig.muscles(id);
+    wrap.appendChild(h('<div class="mmeta">' + (mus.length ? '<div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div>" : "") +
+      (cr ? '<div class="vcred">' + cr + " · serve la connessione a internet</div>" : "") + "</div>"));
     return wrap;
   }
   function thumbHTML(id, n) { return `<span class="thumb">${Rig.thumb(id)}<b class="n">${n}</b></span>`; }
@@ -556,7 +556,7 @@
           <ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           ${e.err ? `<p class="err">⚠ <b>Errore comune:</b> ${esc(e.err)}</p>` : ""}
           <span class="chip">⏱ ${e.secs} secondi</span></div>`);
-        sub.querySelector(".media").appendChild(animEl(id));
+        sub.querySelector(".media").appendChild(animEl(id, true));
         body.appendChild(sub);
       });
       body.appendChild(actions());

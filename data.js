@@ -295,8 +295,8 @@ const GUIDE_COMMON = [
     "**4 × 8** significa 4 serie da 8 ripetizioni. Dopo ogni serie segna la spunta: parte il timer del recupero.",
     "Il **recupero** è il tempo di pausa tra una serie e l'altra. Se ti serve un po' di più, usa il pulsante «+15s».",
     "Il **tempo** (es. 3-1-1) indica i secondi di discesa, pausa in basso e salita. Esempio: 3 secondi per scendere, 1 di pausa, 1 per risalire."] },
-  { t: "Animazioni, muscoli e coach", p: [
-    "Ogni esercizio ha un'animazione che mostra il movimento passo per passo, con una didascalia che cambia a ogni fase e i muscoli che lavorano evidenziati in rosso. Il personaggio è in 3D: trascina il dito sull'animazione per ruotare la visuale e vedere il movimento da ogni lato. Non è un video di una persona vera ma un modello animato.",
+  { t: "Video, muscoli e coach", p: [
+    "Ogni esercizio ha un video di un **coach vero** che lo esegue (da YouTube, con il player ufficiale), con i muscoli che lavorano indicati sotto e l'errore più comune da evitare. I video sono di altri coach e restano su YouTube: servono la connessione a internet e, se vuoi, puoi toccare lo schermo per vederli a tutto schermo. Alcuni sono in inglese.",
     "Nel riquadro di ogni esercizio principale trovi **«Fai la prossima serie con il coach»**: il coach conta le ripetizioni a voce, ti dà il ritmo giusto (rispettando il tempo del piano) e ti incoraggia a metà serie e nelle ultime ripetizioni. A fine serie segna la serie come fatta e fa partire il recupero.",
     "Dal menu ⚙ puoi attivare o spegnere la **voce motivazionale**. Su alcuni telefoni la voce parte solo dopo che hai toccato lo schermo almeno una volta."] },
   { t: "Quanto peso usare", p: [
