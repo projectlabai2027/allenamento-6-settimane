@@ -188,8 +188,8 @@ Object.assign(EX, {
 });
 
 /* ---------- PIANI (uno per profilo) ---------- */
-const MOB_L1 = ["gatto", "squat", "wgs", "swing"];
-const MOB_L2 = ["gatto", "squat", "affondo_basso", "spalle"];
+const MOB_L1 = ["squat", "wgs", "swing"];
+const MOB_L2 = ["squat", "affondo_basso", "spalle"];
 const REPS_L = (b) => [b, b + 2, b, b, b + 2, b];
 const SETS_L = [3, 3, 3, 4, 4, 4];
 const TEMPO_L = ["2-0-2", "2-0-2", "3-1-1", "3-1-1", "3-1-1", "4-1-1"];
@@ -197,9 +197,45 @@ const REST_C = [90, 90, 75, 75, 60, 60];
 const REST_I = [60, 60, 45, 45, 40, 40];
 const MOB_NOTE = "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisogno di tenere una posizione qualche secondo in più puoi farlo: è solo un riscaldamento.";
 
+/* ---------- CARDIO: sessioni guidate a intervalli ---------- */
+const fm = (s) => (s % 60 === 0 ? s / 60 + "'" : Math.floor(s / 60) + "'" + String(s % 60).padStart(2, "0") + '"');
+
+/* Martina: corsa da (quasi) zero, camminata alternata a corsa leggera */
+const MA_RW = [[60, 120, 8], [120, 120, 6], [180, 120, 5], [300, 120, 4], [480, 120, 3], [600, 120, 3]];
+function maPlan(w) {
+  const [r, c, n] = MA_RW[w - 1];
+  const segs = [{ t: "warm", s: 300, l: "Camminata veloce" }];
+  for (let i = 0; i < n; i++) { segs.push({ t: "run", s: r, l: "Corri piano" }); if (i < n - 1) segs.push({ t: "walk", s: c, l: "Cammina" }); }
+  segs.push({ t: "cool", s: 300, l: "Camminata di defaticamento" });
+  return { segs, sum: "5' cammini veloce · " + n + " × (" + fm(r) + " corri + " + fm(c) + " cammini) · 5' defaticamento" };
+}
+const MA_NOTE = "Corri a un ritmo da chiacchierata: devi riuscire a dire una frase intera senza affanno. Se non ce la fai, rallenta o cammina di più. Passi corti, spalle rilassate, respiro regolare. Se un giorno è troppo duro, ripeti la settimana precedente: va benissimo.";
+
+/* Lorenzo: ha già corso, quindi intervalli veri + corsa continua */
+const LO_INT = [[5, 120, 120], [6, 120, 120], [5, 180, 120], [6, 180, 120], [4, 300, 120], [5, 300, 120]];
+function loInt(w) {
+  const [n, h, e] = LO_INT[w - 1];
+  const segs = [{ t: "warm", s: 300, l: "Corsa molto leggera" }];
+  for (let i = 0; i < n; i++) { segs.push({ t: "hard", s: h, l: "Corri più veloce" }); if (i < n - 1) segs.push({ t: "easy", s: e, l: "Corri piano (recupero)" }); }
+  segs.push({ t: "cool", s: 300, l: "Camminata di defaticamento" });
+  return { segs, sum: "5' corsa leggera · " + n + " × (" + fm(h) + " veloce + " + fm(e) + " piano) · 5' defaticamento" };
+}
+const LO_MIN = [20, 22, 25, 28, 30, 35];
+function loCont(w) {
+  const m = LO_MIN[w - 1];
+  return { segs: [{ t: "warm", s: 300, l: "Camminata veloce" }, { t: "easy", s: m * 60, l: "Corsa continua a ritmo facile" }, { t: "cool", s: 300, l: "Camminata di defaticamento" }],
+    sum: "5' cammini veloce · " + m + "' di corsa continua · 5' defaticamento" };
+}
+const LO_NOTE_INT = "Nei tratti «veloci» vai a un ritmo impegnativo ma sostenibile (circa 7–8 su 10), nei tratti «piano» recupera correndo molto lento. Non partire troppo forte nel primo intervallo.";
+const LO_NOTE_CONT = "Ritmo facile da chiacchierata per tutto il tempo: è l'allenamento che costruisce la base. Se ti senti bene nella parte finale, non accelerare: finisci con la stessa cadenza.";
+
+const CARDIO_M = (title, sub) => ({ title, sub, items: [{ ph: "main", kind: "cardio", label: "Corsa e cammina", alt: "Corsa a intervalli per partire da zero", plan: maPlan, note: MA_NOTE }] });
+const CARDIO_L1 = { title: "Cardio 1", sub: "Intervalli", items: [{ ph: "main", kind: "cardio", label: "Corsa a intervalli", alt: "Interval running", plan: loInt, note: LO_NOTE_INT }] };
+const CARDIO_L2 = { title: "Cardio 2", sub: "Corsa continua", items: [{ ph: "main", kind: "cardio", label: "Corsa continua facile", alt: "Easy steady run", plan: loCont, note: LO_NOTE_CONT }] };
+
 const PLANS = {
   martina: {
-    equip: "Manubri, panca, elastico e tappetino",
+    equip: "Manubri, panca, elastico, tappetino e scarpe da corsa",
     sessions: {
       A: {
         title: "Allenamento A", sub: "Glutei e spalle",
@@ -233,19 +269,24 @@ const PLANS = {
           { ph: "main", ex: "french", kind: "reps", sets: [3,3,3,3,3,3], reps: REPS_STD(12), rest: 60, note: "Tutte le ripetizioni su un braccio, poi cambia." }
         ]
       }
+      ,
+      C: CARDIO_M("Corsa 1", "Cardio da zero"),
+      D: CARDIO_M("Corsa 2", "Cardio da zero")
     },
+    order: ["A", "B", "C", "D"],
+    cardioNote: (w) => "Corsa: " + MA_RW[w - 1][2] + " × (" + fm(MA_RW[w - 1][0]) + " corri + " + fm(MA_RW[w - 1][1]) + " cammini), due volte a settimana. Settimana tipo: forza A, corsa, forza B, corsa.",
     weekNotes: WEEK_NOTES
   },
 
   lorenza: {   /* id interno invariato: il profilo si chiama Lorenzo */
-    equip: "Panca piana e manubri fino a 10 kg",
+    equip: "Panca piana, manubri fino a 10 kg e scarpe da corsa",
+    order: ["A", "B", "C", "D"],
     sessions: {
       A: {
         title: "Full body A", sub: "Gambe, petto e schiena",
         items: [
-          { ph: "warm", kind: "mob", label: "Mobilità e attivazione", list: MOB_L1, secs: 300, note: MOB_NOTE },
-          { ph: "act", ex: "deadbug", kind: "reps", bw: true, side: true, sets: [2,2,2,2,2,2], reps: [8,8,10,10,10,12], rest: 30 },
-          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "goblet",
+          { ph: "warm", kind: "mob", label: "Riscaldamento rapido", list: MOB_L1, secs: 180, note: "Tre movimenti, circa 40 secondi ciascuno: bastano per scaldare anche, spalle e schiena. Poi vai dritto al lavoro." },
+          { ph: "warm", kind: "warmup", label: "Serie di riscaldamento", target: "goblet",
             note: "Prima dei carichi veri, fai 1-2 serie di goblet squat leggere o a corpo libero (8-10 ripetizioni). Non contarle come serie allenanti." },
           { ph: "main", ex: "goblet", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L, note: "Usa il manubrio più pesante che ti permette di restare con 2 ripetizioni di scorta." },
           { ph: "main", ex: "benchpress", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
@@ -253,28 +294,30 @@ const PLANS = {
           { ph: "main", ex: "stacchi_b", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
           { ph: "main", ex: "alzate", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_I, tempo: TEMPO_L },
           { ph: "main", ex: "curl", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_I, tempo: TEMPO_L },
-          { ph: "main", ex: "plank", kind: "time", sets: [2,2,3,3,3,3], secs: [30,35,40,45,50,60], rest: 30 }
+          { ph: "main", ex: "plank", kind: "time", sets: [2, 2, 3, 3, 3, 3], secs: [30, 35, 40, 45, 50, 60], rest: 30 }
         ]
       },
       B: {
         title: "Full body B", sub: "Gambe, spalle e core",
         items: [
-          { ph: "warm", kind: "mob", label: "Mobilità e attivazione", list: MOB_L2, secs: 300, note: MOB_NOTE },
-          { ph: "act", ex: "bridge", kind: "reps", bw: true, sets: [2,2,2,2,2,2], reps: [15,15,18,18,20,20], rest: 30 },
-          { ph: "act", kind: "warmup", label: "Serie di riscaldamento", target: "bulgaro",
+          { ph: "warm", kind: "mob", label: "Riscaldamento rapido", list: MOB_L2, secs: 180, note: "Tre movimenti, circa 40 secondi ciascuno: bastano per scaldare anche, spalle e schiena. Poi vai dritto al lavoro." },
+          { ph: "warm", kind: "warmup", label: "Serie di riscaldamento", target: "bulgaro",
             note: "Prima dei carichi veri, fai 1-2 serie leggere di squat bulgaro a corpo libero (6-8 ripetizioni per gamba). Non contarle come serie allenanti." },
           { ph: "main", ex: "bulgaro", kind: "reps", side: true, sets: SETS_L, reps: REPS_L(10), rest: REST_C, tempo: TEMPO_L, note: "Le ripetizioni sono per gamba." },
           { ph: "main", ex: "pushup", kind: "reps", bw: true, sets: SETS_L, reps: REPS_L(8), rest: REST_C, tempo: TEMPO_L },
           { ph: "main", ex: "rem_gym", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_C, tempo: TEMPO_L },
-          { ph: "main", ex: "hipthrust", kind: "reps", sets: SETS_L, reps: [15,17,17,15,17,15], rest: REST_I, tempo: TEMPO_L },
+          { ph: "main", ex: "hipthrust", kind: "reps", sets: SETS_L, reps: [15, 17, 17, 15, 17, 15], rest: REST_I, tempo: TEMPO_L },
           { ph: "main", ex: "press", kind: "reps", sets: SETS_L, reps: REPS_L(10), rest: REST_C, tempo: TEMPO_L },
           { ph: "main", ex: "french", kind: "reps", sets: SETS_L, reps: REPS_L(12), rest: REST_I, tempo: TEMPO_L, note: "Qui puoi usare un solo manubrio con due mani." },
-          { ph: "main", ex: "crunch", kind: "reps", bw: true, sets: [2,2,3,3,3,3], reps: [15,18,15,18,20,15], rest: 30 }
+          { ph: "main", ex: "crunch", kind: "reps", bw: true, sets: [2, 2, 3, 3, 3, 3], reps: [15, 18, 15, 18, 20, 15], rest: 30 }
         ]
-      }
+      },
+      C: CARDIO_L1,
+      D: CARDIO_L2
     },
+    cardioNote: (w) => "Cardio 1: " + LO_INT[w - 1][0] + " × " + fm(LO_INT[w - 1][1]) + " veloce / " + fm(LO_INT[w - 1][2]) + " piano. Cardio 2: " + LO_MIN[w - 1] + "' di corsa continua facile.",
     weekNotes: {
-      1: "Settimana di ingresso: impara i movimenti con tempo 2-0-2 e scegli il manubrio che ti lascia 2-3 ripetizioni di scorta.",
+      1: "Settimana di ingresso: impara i movimenti con tempo 2-0-2 e scegli il manubrio che ti lascia 2-3 ripetizioni di scorta. Settimana tipo: forza A, cardio 1, forza B, cardio 2, con un giorno di riposo ogni tanto.",
       2: "+2 ripetizioni per serie. Stesso manubrio, stesso tempo.",
       3: "Torni alle ripetizioni base ma con tempo più lento (3-1-1): con carichi leggeri la lentezza è ciò che rende l'esercizio più duro.",
       4: "Una serie in più negli esercizi principali: più volume, tempo lento.",
@@ -288,7 +331,7 @@ const PLANS = {
 const GUIDE_COMMON = [
   { t: "Come è fatto un allenamento", p: [
     "Ogni allenamento ha tre fasi, come nelle app di allenamento più diffuse (Hevy, Strong, Nike Training Club):",
-    "**Riscaldamento** (circa 8–10 minuti): mobilità e movimenti leggeri per preparare articolazioni e muscoli. È consigliato ma, se hai poco tempo, puoi accorciarlo o saltarlo con il pulsante «Salta».",
+    "**Riscaldamento** (da 3 a 10 minuti a seconda del piano): mobilità e movimenti leggeri per preparare articolazioni e muscoli. È consigliato ma, se hai poco tempo, puoi accorciarlo o saltarlo con il pulsante «Salta».",
     "**Attivazione** (circa 5–10 minuti): pochi esercizi leggeri per «svegliare» i muscoli che userai e una o due serie di prova del primo esercizio. Sono consigliati, anche questi saltabili.",
     "**Allenamento principale** (circa 30–45 minuti): gli esercizi che fanno davvero la differenza. Questi vanno fatti tutti."] },
   { t: "Come leggere serie, ripetizioni e recupero", p: [
@@ -310,19 +353,29 @@ const GUIDE_COMMON = [
 const GUIDE_BY = {
   martina: [
     { t: "Il tuo piano", p: [
-      "Programma di 6 settimane con 2 allenamenti a settimana: **A** (glutei e spalle) e **B** (schiena e gambe). Lascia almeno un giorno di riposo tra i due.",
+      "Programma di 6 settimane con 4 allenamenti a settimana: 2 di forza, **A** (glutei e spalle) e **B** (schiena e gambe), e 2 di **corsa** (Corsa 1 e Corsa 2). Un esempio di settimana: A, corsa, B, corsa, con almeno un giorno di riposo ogni tanto.",
       "Allenamento A: mobilità lower e upper, glute bridge, plank, serie di riscaldamento, poi 5 esercizi principali (kas glute bridge, rematore su panca, stacchi rumeni monopodalici, military press, kickback con elastico).",
       "Allenamento B: mobilità, glute bridge, serie di riscaldamento, poi 5 esercizi principali (rematore con manubri, stacchi rumeni, alzate laterali, affondi statici, French press).",
       "Gli esercizi segnati «da verificare» non erano visibili nel video del piano: confermali con la tua coach."] },
+    { t: "Corsa da zero: come funziona", p: [
+      "Parti con tratti di corsa leggera alternati a camminata: la settimana 1 sono 8 volte 1 minuto di corsa e 2 di camminata, e a ogni settimana i tratti di corsa si allungano fino a 10 minuti. Ogni uscita comincia con 5 minuti di camminata veloce e finisce con 5 di defaticamento.",
+      "Il ritmo giusto è quello da chiacchierata: se non riesci a dire una frase intera, rallenta. Non serve correre veloce, serve costanza. Se una settimana è troppo dura, ripeti quella precedente.",
+      "L'app ti guida con un timer a voce che dice quando correre e quando camminare. Tieni lo schermo acceso (l'app prova a farlo da sola) e metti le cuffie.",
+      "Alla fine puoi inserire i chilometri percorsi. Se hai dolore alle ginocchia o alle caviglie, fermati e consulta un medico o un fisioterapista."] },
     { t: "La progressione", p: [
       "Nelle settimane 1–3 le ripetizioni salgono di 1 a settimana. Alla settimana 4 si riparte dalle ripetizioni più basse con più carico (e una serie in più negli stacchi rumeni). Nelle settimane 5–6 le ripetizioni salgono ancora."] }
   ],
   lorenza: [
     { t: "Il tuo piano", p: [
-      "Programma di 6 settimane con 2 allenamenti a settimana a corpo intero: **Full body A** e **Full body B**. Lascia almeno un giorno di riposo tra i due.",
-      "Attrezzatura necessaria: una panca piana e manubri fino a 10 kg. Nessun altro attrezzo.",
+      "Programma di 6 settimane con 4 allenamenti a settimana: 2 di forza a corpo intero, **Full body A** e **Full body B**, e 2 di cardio, **Cardio 1** (intervalli) e **Cardio 2** (corsa continua). Un esempio di settimana: A, cardio 1, B, cardio 2, con almeno un giorno di riposo ogni tanto.",
+      "Il riscaldamento è breve (3 minuti più una o due serie di prova) perché serve a prepararti, non a stancarti: poi vai subito agli esercizi principali.",
+      "Attrezzatura necessaria: una panca piana, manubri fino a 10 kg e scarpe da corsa. Nessun altro attrezzo.",
       "Full body A: goblet squat, panca piana con manubri, rematore a un braccio su panca, stacchi rumeni, alzate laterali, curl e plank.",
       "Full body B: squat bulgaro, piegamenti con piedi sulla panca, rematore a busto inclinato, hip thrust su panca, military press, French press e crunch."] },
+    { t: "Cardio: intervalli e corsa continua", p: [
+      "**Cardio 1 (intervalli)**: 5 minuti di corsa leggera, poi tratti veloci alternati a tratti piano (da 5 × 2' / 2' nella settimana 1 fino a 5 × 5' / 2' nella settimana 6), poi 5 minuti di defaticamento camminando.",
+      "**Cardio 2 (corsa continua)**: corsa facile e costante, da 20 minuti nella settimana 1 a 35 minuti nella settimana 6, preceduta e seguita da 5 minuti di camminata.",
+      "Se un giorno non puoi correre, sostituisci con bici o ellittica per lo stesso tempo. Non fare il cardio intenso subito prima dell'allenamento di forza delle gambe."] },
     { t: "Come progredire con soli 10 kg", p: [
       "Con manubri leggeri non si cresce aggiungendo peso, ma rendendo ogni serie più difficile. Il piano lo fa in 4 modi, uno dopo l'altro:",
       "**Più ripetizioni** (settimana 2 e 5): +2 ripetizioni per serie.",

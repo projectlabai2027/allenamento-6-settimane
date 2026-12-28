@@ -253,3 +253,19 @@ svg.i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentCol
 .vcred{color:var(--muted);font-size:12.5px}
 .vcred b{color:var(--ink)}
 .thumb img.vt{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---------- v9.1: cardio ---------- */
+.thumb.cardio{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;display:grid;place-items:center}
+.thumb.cardio svg.i{width:34px;height:34px;stroke-width:2}
+.cardiosum{background:var(--soft);border-radius:16px;padding:12px 14px;margin:2px 0 8px}
+.cardiosum b{font-size:17px}
+.cardiosum p{color:var(--muted);font-size:14px;margin-top:3px}
+.segs{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px}
+.segs li{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:14px;border-left:4px solid var(--line)}
+.segs li span{font-weight:800;color:var(--muted)}
+.segs li.run,.segs li.hard{border-left-color:var(--c1)} .segs li.easy{border-left-color:#f5a524} .segs li.walk,.segs li.warm,.segs li.cool{border-left-color:#22b8ff}
+.coach.run .phase-l{font-size:34px;font-weight:900;letter-spacing:.5px;margin-top:6px}
+.coach.run.t-go .phase-l{color:var(--c1)} .coach.run.t-easy .phase-l{color:#f5a524} .coach.run.t-rest .phase-l{color:#22b8ff}
+.coach.run .big{font-size:76px;margin:6px 0 2px}
+.coach.run .rmeta{color:var(--muted);font-size:12.5px;margin:8px 0 12px}
+.rbtns{display:flex;gap:10px}.rbtns .btn{margin-top:0}

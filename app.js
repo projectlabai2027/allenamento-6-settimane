@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "9.0";
+  const VERSION = "9.1";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -162,6 +162,7 @@
     cloud: '<svg class="i" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 10a4 4 0 01-1 8z"/></svg>',
     trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     book: '<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/></svg>',
+    run: '<svg class="i" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2"/><path d="M7 21l3-6 3 2v4M10 15l2-5-4-1-2 3M12 10l3 1 3-2M13 17l2-4"/></svg>',
     mic: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'
   };
 
@@ -194,6 +195,11 @@
     restEnd: ["Si riparte, {n}! Concentrazione.", "Tocca a te! Fai vedere di cosa sei capace.", "Via! Questa serie è tua."],
     set: ["Serie completata! Grande!", "Ottimo, {n}!", "Così si fa!", "Bel lavoro! Un'altra in archivio.", "Che forza, {n}! Continua così."],
     ex: ["Esercizio completato, grande {n}!", "Un altro esercizio in archivio. Sei inarrestabile!", "Perfetto! Questo era per il tuo obiettivo."],
+    run: ["Si corre! Ritmo facile, devi riuscire a parlare.", "Passi corti, spalle rilassate, respira. Vai, {n}!", "Corri leggero: stai costruendo la tua base."],
+    hard: ["Più veloce adesso! Ritmo sostenuto ma controllato.", "Spingi, {n}! Questo è il tratto che ti fa crescere.", "Cadenza alta, respiro regolare: forza!"],
+    easy: ["Rallenta: corri piano e recupera il fiato.", "Corsa leggera: lascia andare le spalle.", "Respira con calma, tra poco si riparte."],
+    walk: ["Cammina e recupera il fiato.", "Ottimo, {n}! Cammina e respira profondamente.", "Cammina, bevi se ti serve: tra poco si riparte."],
+    runHalf: ["Metà tratto! Continua così.", "Stai andando benissimo, {n}.", "Sei già a metà: non mollare!"],
     done: ["Allenamento completato! Sei stato fantastico, {n}. Orgoglioso del tuo impegno!", "Missione compiuta, {n}! Oggi hai vinto contro la pigrizia."]
   };
   const pick = (k) => { const a = MOT[k]; return a[Math.floor(Math.random() * a.length)].replace("{n}", (PROFILES[profile] || PROFILES.martina).name); };
@@ -277,6 +283,7 @@
   function estMin(it, w) {
     if (it.kind === "mob") return it.secs / 60;
     if (it.kind === "warmup") return 3;
+    if (it.kind === "cardio") return it.plan(w).segs.reduce((x, s) => x + s.s, 0) / 60;
     const n = at(it.sets, w), rest = at(it.rest, w) || 0;
     const work = it.kind === "time" ? at(it.secs, w) / 60 : 0.75;
     const side = it.side ? 1.6 : 1;
@@ -311,18 +318,19 @@
     clearAnims(); stopTimer();
     const w = state.week, P = PROFILES[profile];
     let sessDone = 0;
-    for (let k = 1; k <= 6; k++) ["A", "B"].forEach((s) => { sessDone += doneCount(k, s); });
-    const all = 6 * (itemCount("A") + itemCount("B")), pct = Math.round((sessDone / all) * 100);
+    const ORD = PL().order || ["A", "B"];
+    for (let k = 1; k <= 6; k++) ORD.forEach((s) => { sessDone += doneCount(k, s); });
+    const all = 6 * ORD.reduce((x, s) => x + itemCount(s), 0), pct = Math.round((sessDone / all) * 100);
     const C = 2 * Math.PI * 34, off = C * (1 - pct / 100);
     const weeks = [1, 2, 3, 4, 5, 6].map((k) => {
-      const a = doneCount(k, "A") === itemCount("A"), b = doneCount(k, "B") === itemCount("B");
-      return `<button class="wk ${k === w ? "sel" : ""}" data-w="${k}"><small>Sett.</small><b>${k}</b><span class="dots"><i class="${a ? "on" : ""}"></i><i class="${b ? "on" : ""}"></i></span></button>`;
+      const dots = ORD.map((s) => '<i class="' + (doneCount(k, s) === itemCount(s) ? "on" : "") + '"></i>').join("");
+      return `<button class="wk ${k === w ? "sel" : ""}" data-w="${k}"><small>Sett.</small><b>${k}</b><span class="dots">${dots}</span></button>`;
     }).join("");
     const card = (s) => {
       const d = doneCount(w, s), n = itemCount(s), p = Math.round((d / n) * 100);
       const mins = Math.round(SESS(s).items.reduce((a, it) => a + estMin(it, w), 0) / 5) * 5;
       return `<a class="card sess" href="#/w/${w}/${s}"><div class="badge">${s}</div>
-        <div class="grow"><h3>${SESS(s).title}</h3><p>${SESS(s).sub} · ${n} esercizi · ~${mins} min</p>
+        <div class="grow"><h3>${SESS(s).title}</h3><p>${SESS(s).sub} · ${SESS(s).items[0].kind === "cardio" ? "guidato a voce" : n + " esercizi"} · ~${mins} min</p>
         <div class="pg-bar"><span style="width:${p}%"></span></div></div>
         <div class="cnt ${d === n ? "full" : ""}">${d === n ? "✓" : d + "/" + n}</div></a>`;
     };
@@ -339,15 +347,15 @@
           <hr><button id="reset" class="danger">${IC.trash} Azzera progressi allenamenti</button>
         </div></div></div>
         <div class="row" style="margin-top:2px"><div><h1>Ciao ${P.name}</h1>
-        <p>Piano di 6 settimane · 2 allenamenti a settimana</p></div>
+        <p>Piano di 6 settimane · ${ORD.length} allenamenti a settimana</p></div>
         <div class="ring"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="34"/><circle class="pg" cx="40" cy="40" r="34" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div></div>
         <div style="margin-top:12px;font-size:13px;opacity:.9">${sessDone} ${sessDone === 1 ? "esercizio completato" : "esercizi completati"} su ${all} · ${PL().equip}</div></section>
       <a class="syncpill" id="syncpill" href="#/sync">${syncLabel()}</a>
       <div class="sec">Settimana</div>
       <div class="weeks">${weeks}</div>
-      <div class="tip"><b>Settimana ${w}</b><p>${PL().weekNotes[w]}</p></div>
+      <div class="tip"><b>Settimana ${w}</b><p>${PL().weekNotes[w]}</p>${PL().cardioNote ? `<p style="margin-top:6px"><b>Cardio:</b> ${PL().cardioNote(w)}</p>` : ""}</div>
       <div class="sec">Allenamenti</div>
-      ${card("A")}${card("B")}
+      ${ORD.map(card).join("")}
       <div class="sec">Salute fisica</div>
       <a class="card health-card" href="#/salute"><div class="hico">${IC.heart}</div>
         <div class="grow">${hh}</div><div class="cnt">›</div></a>
@@ -459,7 +467,7 @@
   /* ---------- schermata: allenamento ---------- */
   const greeted = new Set();
   function renderWorkout(w, s) {
-    clearAnims(); stopTimer(); stopCoach();
+    clearAnims(); stopTimer(); stopCoach(); stopRun();
     if (!greeted.has(profile + w + s)) { greeted.add(profile + w + s); toast(pick("greet")); }
     const S = SESS(s);
     $app.innerHTML = `
@@ -494,11 +502,12 @@
 
   function itemCard(w, s, i, it) {
     const L = log(w, s, i);
-    const name = it.kind === "mob" || it.kind === "warmup" ? it.label : EX[it.ex].name;
-    const alt = it.ex ? EX[it.ex].alt : "";
+    const name = it.kind === "mob" || it.kind === "warmup" || it.kind === "cardio" ? it.label : EX[it.ex].name;
+    const alt = it.ex ? EX[it.ex].alt : (it.alt || "");
     const thumbId = it.kind === "mob" ? it.list[0] : it.kind === "warmup" ? it.target : it.ex;
     let chips = "";
-    if (it.kind === "mob") chips = `<i>${mmss(it.secs)} min</i><i>${it.list.length} esercizi</i>`;
+    if (it.kind === "cardio") { const cp = it.plan(w); chips = "<i>" + Math.round(cp.segs.reduce((x, s) => x + s.s, 0) / 60) + " min</i><i>guidato a voce</i>"; }
+    else if (it.kind === "mob") chips = `<i>${mmss(it.secs)} min</i><i>${it.list.length} esercizi</i>`;
     else if (it.kind === "warmup") chips = `<i>1–2 serie leggere</i>`;
     else if (it.kind === "time") chips = `<i>${at(it.sets, w)} × ${at(it.secs, w)} sec</i>`;
     else chips = `<i>${at(it.sets, w)} × ${at(it.reps, w)}${it.side ? " per lato" : ""}</i>`;
@@ -509,7 +518,7 @@
 
     const card = h(`<article class="card ex ${L.done ? "done" : ""}">
       <button class="head" aria-expanded="false">
-        ${thumbHTML(thumbId, i + 1)}
+        ${it.kind === "cardio" ? `<span class="thumb cardio">${IC.run}<b class="n">${i + 1}</b></span>` : thumbHTML(thumbId, i + 1)}
         <span class="grow"><span class="t">${esc(name)}</span>${alt ? `<em>${esc(alt)}</em>` : ""}<span class="chips">${chips}</span></span>
         <span class="tick">${IC.check}</span>
       </button>
@@ -528,7 +537,22 @@
       updateProgress(w, s);
       if (v && !skipped && it.ph === "main") toast(pick("ex"));
     }
-    function build() { if (it.kind === "mob") buildMob(); else if (it.kind === "warmup") buildWarmup(); else buildReps(); }
+    function build() { if (it.kind === "mob") buildMob(); else if (it.kind === "warmup") buildWarmup(); else if (it.kind === "cardio") buildCardio(); else buildReps(); }
+    function buildCardio() {
+      const cp = it.plan(w), mins = Math.round(cp.segs.reduce((x, s) => x + s.s, 0) / 60);
+      body.appendChild(h('<div class="cardiosum"><b>Oggi: ' + mins + " minuti</b><p>" + esc(cp.sum) + "</p></div>"));
+      if (it.note) body.appendChild(h('<p class="muted">' + esc(it.note) + "</p>"));
+      const rows = cp.segs.map((sg) => '<li class="' + sg.t + '"><b>' + esc(sg.l) + "</b><span>" + fm(sg.s) + "</span></li>").join("");
+      body.appendChild(h('<ol class="segs">' + rows + "</ol>"));
+      const go = h('<button class="btn coachbtn">' + IC.play + " Avvia l'allenamento guidato</button>");
+      go.onclick = () => cardioRun({ name: name, segs: cp.segs, onDone: () => { if (!L.done) { setDone(true, false); const b = body.querySelector(".acts .btn"); if (b) { b.innerHTML = "Segna come da fare"; b.classList.add("ghost"); } } } });
+      body.appendChild(go);
+      body.appendChild(h('<div class="lbl">Distanza percorsa (facoltativa)</div>'));
+      const kmw = h('<div class="fld2"><input inputmode="decimal" placeholder="es. 3,5" value="' + esc(L.km || "") + '"><span>km</span></div>');
+      kmw.querySelector("input").oninput = (ev) => { L.km = ev.target.value; touch(L); save(); };
+      body.appendChild(kmw);
+      body.appendChild(actions());
+    }
 
     function actions() {
       const wrap = h(`<div class="acts"></div>`);
@@ -675,6 +699,73 @@
     coach.t = setTimeout(countdown, 1200);
   }
 
+  /* ---------- cardio guidato: timer a intervalli con voce ---------- */
+  let run = null;
+  const RUNLBL = { warm: "Riscaldamento", run: "CORRI", hard: "CORRI VELOCE", easy: "CORRI PIANO", walk: "CAMMINA", cool: "Defaticamento" };
+  const fmt2 = (s) => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+  function stopRun(finished) {
+    if (!run) return;
+    clearInterval(run.tick); const r = run; run = null;
+    try { if (r.wake && r.wake.release) r.wake.release(); } catch (e) {}
+    if (r.el) r.el.remove();
+    if (!finished && "speechSynthesis" in window) speechSynthesis.cancel();
+  }
+  async function takeWake(r) { try { if (navigator.wakeLock && !document.hidden) r.wake = await navigator.wakeLock.request("screen"); } catch (e) {} }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && run) takeWake(run); });
+
+  function cardioRun(o) {
+    stopRun(); stopTimer(); stopCoach();
+    const segs = o.segs, total = segs.reduce((a, s) => a + s.s, 0), name = (PROFILES[profile] || PROFILES.martina).name;
+    const el = h(`<div class="coach run"><div class="cc2"><small>${esc(o.name)}</small>
+      <div class="phase-l" id="rp">…</div><div class="big" id="rt2">00:00</div>
+      <div class="cm" id="rnx"></div><div class="pg-bar"><span id="rpg" style="width:0"></span></div>
+      <div class="rmeta" id="rmeta"></div>
+      <div class="rbtns"><button class="btn ghost" id="rpause">Pausa</button><button class="btn ghost" id="rstop">Ferma</button></div></div></div>`);
+    document.body.appendChild(el);
+    run = { el, i: -1, segEnd: 0, paused: false, remain: 0, doneBefore: 0, f: {} };
+    takeWake(run);
+    const $ = (s) => el.querySelector(s);
+    const typeCls = (t) => (t === "run" || t === "hard" ? "go" : t === "easy" ? "easy" : "rest");
+    function begin(i) {
+      run.i = i; run.f = {};
+      const sg = segs[i]; run.segEnd = Date.now() + sg.s * 1000;
+      el.className = "coach run t-" + typeCls(sg.t);
+      $("#rp").textContent = RUNLBL[sg.t] || sg.l;
+      const nx = segs[i + 1]; $("#rnx").textContent = sg.l + (nx ? "  ·  poi: " + (RUNLBL[nx.t] || nx.l).toLowerCase() + " " + fm(nx.s) : "  ·  ultimo tratto!");
+      $("#rmeta").textContent = "Tratto " + (i + 1) + " di " + segs.length;
+      beep();
+      let m;
+      if (sg.t === "warm") m = "Riscaldamento: " + sg.l.toLowerCase() + ". Parti con calma, " + name + ".";
+      else if (sg.t === "cool") m = "Defaticamento: cammina piano e lascia scendere i battiti. Hai fatto un ottimo lavoro!";
+      else m = pick(sg.t);
+      say(m);
+    }
+    function finish() {
+      const f = o.onDone; stopRun(true); beep();
+      if (f) f();
+    }
+    begin(0);
+    run.tick = setInterval(() => {
+      if (!run || run.paused) return;
+      const left = Math.ceil((run.segEnd - Date.now()) / 1000), sg = segs[run.i];
+      if (left <= 0) { run.doneBefore += sg.s; if (run.i >= segs.length - 1) { finish(); return; } begin(run.i + 1); return; }
+      $("#rt2").textContent = fmt2(left);
+      const el2 = run.doneBefore + (sg.s - left);
+      $("#rpg").style.width = Math.min(100, (el2 / total) * 100) + "%";
+      if (sg.t !== "walk" && sg.t !== "warm" && sg.t !== "cool" && sg.s >= 240) {
+        if (left === Math.round(sg.s / 2) && !run.f.half) { run.f.half = 1; say(pick("runHalf")); }
+      }
+      if (sg.s >= 90 && left === 30 && !run.f.t30) { run.f.t30 = 1; say("Trenta secondi."); }
+      if (left === 3 && !run.f.cd) { run.f.cd = 1; say("Tre, due, uno."); }
+    }, 250);
+    $("#rpause").onclick = () => {
+      if (!run) return;
+      if (!run.paused) { run.paused = true; run.remain = run.segEnd - Date.now(); $("#rpause").textContent = "Riprendi"; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+      else { run.paused = false; run.segEnd = Date.now() + run.remain; $("#rpause").textContent = "Pausa"; }
+    };
+    $("#rstop").onclick = () => { if (confirm("Fermare l'allenamento? I progressi di oggi non vengono segnati.")) stopRun(); };
+  }
+
   function tempoText(t) {
     const p = String(t).split("-");
     return `${p[0]} secondi in discesa, ${p[1]} di pausa in basso, ${p[2]} in salita.`;
@@ -714,7 +805,7 @@
     if (hash === "#/sync") { renderSync(); top(); return; }
     if (hash === "#/salute") { renderHealth(); top(); return; }
     if (hash === "#/guida") { renderGuide(); top(); return; }
-    const m = hash.match(/^#\/w\/(\d)\/([AB])$/);
+    const m = hash.match(/^#\/w\/(\d)\/([A-D])$/);
     if (m) renderWorkout(+m[1], m[2]); else renderHome();
     top();
   }
