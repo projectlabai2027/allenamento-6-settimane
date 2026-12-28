@@ -1,11 +1,11 @@
 /* ============================================================
-   App allenamento 6 settimane — PWA vanilla JS (v6)
+   App allenamento 6 settimane â€” PWA vanilla JS (v6)
    Profili separati: Martina e Lorenzo, ognuno con il proprio piano
    ============================================================ */
 (function () {
   "use strict";
 
-  const VERSION = "10.2";
+  const VERSION = "10.3";
   const PROFILES = {
     martina: { name: "Martina", g: "f", diary: true, a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -59,9 +59,9 @@
     const el = document.getElementById("syncpill"); if (el) el.innerHTML = syncLabel();
   }
   function syncLabel() {
-    if (!syncReady()) return "☁ Sincronizzazione non configurata";
-    if (!syncCode) return "☁ Attiva la sincronizzazione";
-    return { idle: "☁ Sincronizzato", sync: "☁ Sincronizzo…", ok: "☁ Sincronizzato", err: "☁ Offline · riprovo più tardi" }[syncStatus] || "☁";
+    if (!syncReady()) return "â˜ Sincronizzazione non configurata";
+    if (!syncCode) return "â˜ Attiva la sincronizzazione";
+    return { idle: "â˜ Sincronizzato", sync: "â˜ Sincronizzoâ€¦", ok: "â˜ Sincronizzato", err: "â˜ Offline Â· riprovo piÃ¹ tardi" }[syncStatus] || "â˜";
   }
   function schedulePush() {
     if (!syncOn()) return;
@@ -89,7 +89,7 @@
     });
     state.logs = out;
     state.lastKg = Object.assign({}, rem.lastKg || {}, state.lastKg || {});
-    // salute fisica: altezza (la più recente vince) + misurazioni per id (la più recente vince; le cancellazioni restano come "tombstone")
+    // salute fisica: altezza (la piÃ¹ recente vince) + misurazioni per id (la piÃ¹ recente vince; le cancellazioni restano come "tombstone")
     const hl = H(), hr = rem.health || {};
     if ((hr.hT || 0) > (hl.hT || 0)) { hl.height = hr.height; hl.hT = hr.hT; }
     const byId = {}; hl.entries.forEach((e) => { byId[e.id] = e; });
@@ -180,7 +180,7 @@
     wrap.appendChild(box);
     const cr = Rig.credit(id), mus = Rig.muscles(id);
     wrap.appendChild(h('<div class="mmeta">' + (mus.length ? '<div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div>" : "") +
-      (cr ? '<div class="vcred">' + cr + (Rig.needsNet(id) ? " · serve la connessione a internet" : "") + "</div>" : "") + "</div>"));
+      (cr ? '<div class="vcred">' + cr + (Rig.needsNet(id) ? " Â· serve la connessione a internet" : "") + "</div>" : "") + "</div>"));
     return wrap;
   }
   function thumbHTML(id, n) { return `<span class="thumb">${Rig.thumb(id)}<b class="n">${n}</b></span>`; }
@@ -188,23 +188,23 @@
   /* ---------- voce motivazionale ---------- */
   const MOT = {
     greet: ["Oggi si lavora, {n}! Riscaldati bene, poi dai tutto quello che hai.", "Eccoci, {n}! Ogni ripetizione ti avvicina al tuo obiettivo.", "Pronto a spaccare tutto, {n}? Si parte!"],
-    start: ["Si parte, {n}! Concentrati sul movimento.", "Respira e controlla ogni ripetizione.", "Dai {n}, ce la puoi fare!", "Questo è il tuo momento, {n}. Spingi!", "Testa sul movimento, corpo forte. Via!"],
-    hold: ["Tieni duro, {n}! Addome in tensione.", "Respira e resta stabile: ci sei!", "Sei più forte di quello che pensi!", "Non pensare al tempo, pensa alla forma."],
-    holdcue: ["Respira, non trattenere il fiato.", "Spalle lontane dalle orecchie.", "Stringi i glutei, addome dentro.", "Ancora, ancora! Stai andando alla grande.", "Tieni la posizione, ce la fai!", "Ogni secondo ti rende più forte."],
-    mob: ["Muoviti con calma, senti i muscoli che si scaldano.", "Respira profondamente e vai con fluidità.", "Più ampio a ogni movimento, senza forzare."],
-    half: ["Metà strada: continua così!", "Stai andando benissimo, {n}.", "Sei già a metà! Non fermarti adesso."],
+    start: ["Si parte, {n}! Concentrati sul movimento.", "Respira e controlla ogni ripetizione.", "Dai {n}, ce la puoi fare!", "Questo Ã¨ il tuo momento, {n}. Spingi!", "Testa sul movimento, corpo forte. Via!"],
+    hold: ["Tieni duro, {n}! Addome in tensione.", "Respira e resta stabile: ci sei!", "Sei piÃ¹ forte di quello che pensi!", "Non pensare al tempo, pensa alla forma."],
+    holdcue: ["Respira, non trattenere il fiato.", "Spalle lontane dalle orecchie.", "Stringi i glutei, addome dentro.", "Ancora, ancora! Stai andando alla grande.", "Tieni la posizione, ce la fai!", "Ogni secondo ti rende piÃ¹ forte."],
+    mob: ["Muoviti con calma, senti i muscoli che si scaldano.", "Respira profondamente e vai con fluiditÃ .", "PiÃ¹ ampio a ogni movimento, senza forzare."],
+    half: ["MetÃ  strada: continua cosÃ¬!", "Stai andando benissimo, {n}.", "Sei giÃ  a metÃ ! Non fermarti adesso."],
     last: ["Ultimi secondi, non mollare!", "Ancora poco, dai che ci sei!", "Dai, dai, dai! Finisci forte!"],
     end: ["Ottimo lavoro, {n}!", "Fatto! Un passo avanti verso il tuo obiettivo.", "Bravissimo, {n}! Sei una macchina!"],
     rest: ["Recupera e respira profondamente.", "Scuoti le braccia e rilassa le spalle.", "Bevi un sorso d'acqua se ti serve.", "Respira: inspira dal naso, espira dalla bocca."],
     rest10: ["Dieci secondi: preparati alla prossima serie.", "Tra poco si riparte. Posizionati bene!"],
-    restEnd: ["Si riparte, {n}! Concentrazione.", "Tocca a te! Fai vedere di cosa sei capace.", "Via! Questa serie è tua."],
-    set: ["Serie completata! Grande!", "Ottimo, {n}!", "Così si fa!", "Bel lavoro! Un'altra in archivio.", "Che forza, {n}! Continua così."],
+    restEnd: ["Si riparte, {n}! Concentrazione.", "Tocca a te! Fai vedere di cosa sei capace.", "Via! Questa serie Ã¨ tua."],
+    set: ["Serie completata! Grande!", "Ottimo, {n}!", "CosÃ¬ si fa!", "Bel lavoro! Un'altra in archivio.", "Che forza, {n}! Continua cosÃ¬."],
     ex: ["Esercizio completato, grande {n}!", "Un altro esercizio in archivio. Sei inarrestabile!", "Perfetto! Questo era per il tuo obiettivo."],
     run: ["Si corre! Ritmo facile, devi riuscire a parlare.", "Passi corti, spalle rilassate, respira. Vai, {n}!", "Corri leggero: stai costruendo la tua base."],
-    hard: ["Più veloce adesso! Ritmo sostenuto ma controllato.", "Spingi, {n}! Questo è il tratto che ti fa crescere.", "Cadenza alta, respiro regolare: forza!"],
+    hard: ["PiÃ¹ veloce adesso! Ritmo sostenuto ma controllato.", "Spingi, {n}! Questo Ã¨ il tratto che ti fa crescere.", "Cadenza alta, respiro regolare: forza!"],
     easy: ["Rallenta: corri piano e recupera il fiato.", "Corsa leggera: lascia andare le spalle.", "Respira con calma, tra poco si riparte."],
     walk: ["Cammina e recupera il fiato.", "Ottimo, {n}! Cammina e respira profondamente.", "Cammina, bevi se ti serve: tra poco si riparte."],
-    runHalf: ["Metà tratto! Continua così.", "Stai andando benissimo, {n}.", "Sei già a metà: non mollare!"],
+    runHalf: ["MetÃ  tratto! Continua cosÃ¬.", "Stai andando benissimo, {n}.", "Sei giÃ  a metÃ : non mollare!"],
     done: ["Allenamento completato! Sei stato fantastico, {n}. Orgoglioso del tuo impegno!", "Missione compiuta, {n}! Oggi hai vinto contro la pigrizia."]
   };
   const pick = (k) => { const a = MOT[k]; return a[Math.floor(Math.random() * a.length)].replace("{n}", (PROFILES[profile] || PROFILES.martina).name); };
@@ -267,7 +267,7 @@
       $rest.innerHTML = `<div class="rl"><b id="rl"></b><span id="rt"></span><em id="rm"></em></div>` +
         (t.kind === "rest"
           ? `<div class="rb"><button data-a="p15">+15s</button><button data-a="skip" class="pri">Salta</button></div>`
-          : `<div class="rb"><button data-a="p15">+15s</button><button data-a="cancel" aria-label="Annulla timer">✕</button><button data-a="done" class="pri">✓ Fatto</button></div>`);
+          : `<div class="rb"><button data-a="p15">+15s</button><button data-a="cancel" aria-label="Annulla timer">âœ•</button><button data-a="done" class="pri">âœ“ Fatto</button></div>`);
     }
     $rest.querySelector("#rl").textContent = t.label;
     $rest.querySelector("#rt").textContent = mmss(left);
@@ -295,8 +295,8 @@
     return n * work * side + Math.max(0, n - 1) * rest / 60 + 0.5;
   }
   const PHASE = {
-    warm: { n: "Riscaldamento", d: "Consigliato · puoi accorciarlo se hai poco tempo" },
-    act: { n: "Attivazione", d: "Consigliato · prepara i muscoli del lavoro principale" },
+    warm: { n: "Riscaldamento", d: "Consigliato Â· puoi accorciarlo se hai poco tempo" },
+    act: { n: "Attivazione", d: "Consigliato Â· prepara i muscoli del lavoro principale" },
     main: { n: "Allenamento principale", d: "Da completare" }
   };
 
@@ -311,7 +311,7 @@
         done = Object.values(st.logs || {}).filter((l) => l.done).length;
       } catch (e) {}
       return `<button class="who" data-p="${id}"><span class="av" style="--a:${P.a};--b:${P.b}">${P.name[0]}</span>
-        <span><b>${P.name}</b><small>${done ? done + " esercizi completati" : "Nessun progresso ancora"}${id === profile ? " · ultimo accesso" : ""}</small></span><span class="go">›</span></button>`;
+        <span><b>${P.name}</b><small>${done ? done + " esercizi completati" : "Nessun progresso ancora"}${id === profile ? " Â· ultimo accesso" : ""}</small></span><span class="go">â€º</span></button>`;
     }).join("");
     $app.innerHTML = `<div class="pick"><h1>Chi si allena?</h1><p>Ogni profilo ha il suo piano, i suoi progressi e i suoi carichi.</p>${cards}
       <div class="foot">Versione ${VERSION}</div></div>`;
@@ -335,9 +335,9 @@
       const d = doneCount(w, s), n = itemCount(s), p = Math.round((d / n) * 100);
       const mins = Math.round(SESS(s).items.reduce((a, it) => a + estMin(it, w), 0) / 5) * 5;
       return `<a class="card sess" href="#/w/${w}/${s}"><div class="badge">${s}</div>
-        <div class="grow"><h3>${SESS(s).title}</h3><p>${SESS(s).sub} · ${SESS(s).items[0].kind === "cardio" ? "guidato a voce" : n + " esercizi"} · ~${mins} min</p>
+        <div class="grow"><h3>${SESS(s).title}</h3><p>${SESS(s).sub} Â· ${SESS(s).items[0].kind === "cardio" ? "guidato a voce" : n + " esercizi"} Â· ~${mins} min</p>
         <div class="pg-bar"><span style="width:${p}%"></span></div></div>
-        <div class="cnt ${d === n ? "full" : ""}">${d === n ? "✓" : d + "/" + n}</div></a>`;
+        <div class="cnt ${d === n ? "full" : ""}">${d === n ? "âœ“" : d + "/" + n}</div></a>`;
     };
     const hh = latestHealth();
     $app.innerHTML = `
@@ -353,9 +353,9 @@
           <hr><button id="reset" class="danger">${IC.trash} Azzera progressi allenamenti</button>
         </div></div></div>
         <div class="row" style="margin-top:2px"><div><h1>Ciao ${P.name}</h1>
-        <p>Piano di 6 settimane · ${ORD.length} allenamenti a settimana</p></div>
+        <p>Piano di 6 settimane Â· ${ORD.length} allenamenti a settimana</p></div>
         <div class="ring"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="34"/><circle class="pg" cx="40" cy="40" r="34" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div></div>
-        <div style="margin-top:12px;font-size:13px;opacity:.9">${sessDone} ${sessDone === 1 ? "esercizio completato" : "esercizi completati"} su ${all} · ${PL().equip}</div></section>
+        <div style="margin-top:12px;font-size:13px;opacity:.9">${sessDone} ${sessDone === 1 ? "esercizio completato" : "esercizi completati"} su ${all} Â· ${PL().equip}</div></section>
       <a class="syncpill" id="syncpill" href="#/sync">${syncLabel()}</a>
       <div class="sec">Settimana</div>
       <div class="weeks">${weeks}</div>
@@ -364,12 +364,12 @@
       ${ORD.map(card).join("")}
       ${P.diary ? `<div class="sec">Diario</div>
       <a class="card health-card" href="#/diario"><div class="hico">${IC.note}</div>
-        <div class="grow"><b>Diario allenamenti</b><p class="muted" style="margin:2px 0 0">${dLive().length ? dLive().length + (dLive().length === 1 ? " allenamento registrato" : " allenamenti registrati") + " · aggiungi durata, battito e calorie" : "Registra durata, battito e calorie di ogni seduta"}</p></div><div class="cnt">›</div></a>` : ""}
+        <div class="grow"><b>Diario allenamenti</b><p class="muted" style="margin:2px 0 0">${dLive().length ? dLive().length + (dLive().length === 1 ? " allenamento registrato" : " allenamenti registrati") + " Â· aggiungi durata, battito e calorie" : "Registra durata, battito e calorie di ogni seduta"}</p></div><div class="cnt">â€º</div></a>` : ""}
       <div class="sec">Salute fisica</div>
       <a class="card health-card" href="#/salute"><div class="hico">${IC.heart}</div>
-        <div class="grow">${hh}</div><div class="cnt">›</div></a>
+        <div class="grow">${hh}</div><div class="cnt">â€º</div></a>
       <a class="card health-card" href="#/guida"><div class="hico">${IC.book}</div>
-        <div class="grow"><b>Guida all'allenamento</b><p class="muted" style="margin:2px 0 0">Come funziona il piano, cosa è facoltativo, come progredire.</p></div><div class="cnt">›</div></a>
+        <div class="grow"><b>Guida all'allenamento</b><p class="muted" style="margin:2px 0 0">Come funziona il piano, cosa Ã¨ facoltativo, come progredire.</p></div><div class="cnt">â€º</div></a>
       <div class="foot">Versione ${VERSION}</div>`;
     $app.querySelector(".weeks").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return; state.week = +b.dataset.w; save(); renderHome();
@@ -385,7 +385,7 @@
       menu.hidden = true;
       if (!confirm("Azzerare TUTTI i progressi degli allenamenti di " + P.name + "? I dati di salute fisica non vengono toccati.")) return;
       const t = prompt("Per confermare scrivi AZZERA (in maiuscolo):");
-      if (t !== "AZZERA") { alert("Operazione annullata: non è stato cancellato nulla."); return; }
+      if (t !== "AZZERA") { alert("Operazione annullata: non Ã¨ stato cancellato nulla."); return; }
       state.logs = {}; state.lastKg = {}; state.week = 1; state.resetAt = Date.now(); save(); renderHome();
     };
   }
@@ -399,7 +399,7 @@
   const dLive = () => D().filter((e) => !e.del).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.t || 0) - (a.t || 0)));
   const mondayOf = (ds) => { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
   const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-  const KIND_LBL = (k, w) => { const s = k !== "X" && SESS(k) ? SESS(k).title : "Altro allenamento"; return s + (k !== "X" && w ? " · Sett. " + w : ""); };
+  const KIND_LBL = (k, w) => { const s = k !== "X" && SESS(k) ? SESS(k).title : "Altro allenamento"; return s + (k !== "X" && w ? " Â· Sett. " + w : ""); };
   const pace = (min, km) => { if (!(min > 0 && km > 0)) return ""; const p = min / km, m = Math.floor(p), s = Math.round((p - m) * 60); return m + "'" + String(s === 60 ? 0 : s).padStart(2, "0") + "\"/km"; };
 
   function renderDiary(pw, ps) {
@@ -410,7 +410,7 @@
     const sum = (arr, k) => arr.reduce((a, e) => a + (num(e[k]) || 0), 0);
     const hrs = thisWeek.map((e) => num(e.hr)).filter((x) => x);
     const avgHr = hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : null;
-    const tile = (l, v, u) => `<div class="tile"><small>${l}</small><b>${v == null || v === 0 ? "—" : fmt(v) + (u ? " " + u : "")}</b></div>`;
+    const tile = (l, v, u) => `<div class="tile"><small>${l}</small><b>${v == null || v === 0 ? "â€”" : fmt(v) + (u ? " " + u : "")}</b></div>`;
     // prefill dal collegamento "aggiungi i dati di questo allenamento"
     const pk = ps && ORD.includes(ps) ? ps : "", pwk = pw || state.week;
     let preKm = "", preMin = "";
@@ -423,10 +423,10 @@
     const bars = byW.some((v) => v > 0) ? `<div class="card pad"><div class="lbl">Minuti di allenamento per settimana del piano</div><div class="bars">${byW.map((v, i) => `<div class="bar"><span style="height:${Math.round((v / mx) * 100)}%"></span><b>${v || ""}</b><small>S${i + 1}</small></div>`).join("")}</div></div>` : "";
     const hist = all.map((e) => {
       const day = new Date(e.date + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-      const chips = [e.min ? fmt(num(e.min)) + " min" : "", e.km ? fmt(num(e.km)) + " km" : "", (e.km && e.min) ? pace(num(e.min), num(e.km)) : "", e.hr ? "♥ " + fmt(num(e.hr)) + " bpm" : "", e.hrmax ? "max " + fmt(num(e.hrmax)) : "", e.kcal ? fmt(num(e.kcal)) + " kcal" : "", e.rpe ? "sforzo " + e.rpe + "/10" : ""].filter(Boolean).map((c) => `<i>${esc(c)}</i>`).join("");
-      return `<div class="card hrow dia"><div class="grow"><b>${esc(KIND_LBL(e.k, e.w))}</b><p>${day}</p><div class="chips" style="margin-top:6px">${chips}</div>${e.note ? `<p class="dnote">${esc(e.note)}</p>` : ""}</div><button class="x" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;
+      const chips = [e.min ? fmt(num(e.min)) + " min" : "", e.km ? fmt(num(e.km)) + " km" : "", (e.km && e.min) ? pace(num(e.min), num(e.km)) : "", e.hr ? "â™¥ " + fmt(num(e.hr)) + " bpm" : "", e.hrmax ? "max " + fmt(num(e.hrmax)) : "", e.kcal ? fmt(num(e.kcal)) + " kcal" : "", e.rpe ? "sforzo " + e.rpe + "/10" : ""].filter(Boolean).map((c) => `<i>${esc(c)}</i>`).join("");
+      return `<div class="card hrow dia"><div class="grow"><b>${esc(KIND_LBL(e.k, e.w))}</b><p>${day}</p><div class="chips" style="margin-top:6px">${chips}</div>${e.note ? `<p class="dnote">${esc(e.note)}</p>` : ""}</div><button class="x" data-del="${e.id}" aria-label="Elimina">âœ•</button></div>`;
     }).join("");
-    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Diario allenamenti</h1><p>${P.name} · i dati reali di ogni seduta</p></header>
+    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Diario allenamenti</h1><p>${P.name} Â· i dati reali di ogni seduta</p></header>
       <div class="tiles">${tile("Sedute questa settimana", thisWeek.length, "")}${tile("Minuti", sum(thisWeek, "min"), "min")}${tile("Chilometri", sum(thisWeek, "km"), "km")}${tile("Battito medio", avgHr, "bpm")}</div>
       ${bars}
       <div class="card pad"><div class="lbl">Aggiungi un allenamento</div>
@@ -438,9 +438,9 @@
           <div class="fld2"><input data-f="hr" inputmode="numeric" placeholder="Battito medio"><span>bpm</span></div>
           <div class="fld2"><input data-f="hrmax" inputmode="numeric" placeholder="Battito max"><span>bpm</span></div>
           <div class="fld2"><input data-f="kcal" inputmode="numeric" placeholder="Calorie"><span>kcal</span></div>
-          <div class="fld2"><select data-f="rpe" class="sel2"><option value="">Sforzo (1–10)</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option>${n}</option>`).join("")}</select></div>
+          <div class="fld2"><select data-f="rpe" class="sel2"><option value="">Sforzo (1â€“10)</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option>${n}</option>`).join("")}</select></div>
         </div>
-        <div class="fld2 full"><textarea data-f="note" class="ta" rows="2" placeholder="Note (come ti sei sentita, dolori, sensazioni…)"></textarea></div>
+        <div class="fld2 full"><textarea data-f="note" class="ta" rows="2" placeholder="Note (come ti sei sentita, dolori, sensazioniâ€¦)"></textarea></div>
         <p class="muted">Leggi i dati dall'app Fitness o Salute sul tuo iPhone / Apple Watch e riportali qui.</p>
         <p id="dmsg" class="muted"></p>
         <button class="btn" id="dsave">Salva allenamento</button></div>
@@ -470,7 +470,7 @@
     clearAnims(); stopTimer();
     const P = PROFILES[profile];
     const secs = (GUIDE_BY[profile] || []).concat(GUIDE_COMMON);
-    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Guida all'allenamento</h1><p>${P.name} · ${PL().equip}</p></header>` +
+    $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Guida all'allenamento</h1><p>${P.name} Â· ${PL().equip}</p></header>` +
       secs.map((s) => `<section class="card pad guide"><h3>${esc(s.t)}</h3>${s.p.map((x) => `<p>${md(x)}</p>`).join("")}</section>`).join("") +
       `<div class="foot">Versione ${VERSION}</div>`;
   }
@@ -488,7 +488,7 @@
     const p = lastVal("peso"), b = bmi(), n = live().length;
     if (p == null && !num(H().height)) return `<b>Aggiungi altezza e peso</b><p class="muted" style="margin:2px 0 0">Tieni traccia di peso e misure nel tempo.</p>`;
     const title = p != null ? fmt(p) + " kg" : "Altezza " + fmt(num(H().height)) + " cm";
-    return `<b>${title}</b><p class="muted" style="margin:2px 0 0">${b ? "BMI " + fmt(b) + " · " : ""}${n} ${n === 1 ? "misurazione" : "misurazioni"}</p>`;
+    return `<b>${title}</b><p class="muted" style="margin:2px 0 0">${b ? "BMI " + fmt(b) + " Â· " : ""}${n} ${n === 1 ? "misurazione" : "misurazioni"}</p>`;
   }
 
   function chartSVG(key, unit) {
@@ -509,12 +509,12 @@
       const d = num(l[l.length - 1][k]) - num(l[0][k]);
       return `<small class="${d <= 0 ? "dn" : "up"}">${d > 0 ? "+" : ""}${fmt(d)} dall'inizio</small>`;
     };
-    const tile = (lbl, v, u, k) => `<div class="tile"><small>${lbl}</small><b>${v == null ? "—" : fmt(v) + (u ? " " + u : "")}</b>${k ? delta(k) : ""}</div>`;
+    const tile = (lbl, v, u, k) => `<div class="tile"><small>${lbl}</small><b>${v == null ? "â€”" : fmt(v) + (u ? " " + u : "")}</b>${k ? delta(k) : ""}</div>`;
     const chart = chartSVG("peso", "kg");
     const hist = live().slice().reverse().map((e) => {
       const day = new Date(e.date + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
-      const vals = HFIELDS.filter((f) => num(e[f[0]]) != null).map((f) => f[1] + " " + fmt(num(e[f[0]])) + " " + f[2]).join(" · ");
-      return `<div class="card hrow"><div class="grow"><b>${day}</b><p>${vals}</p></div><button class="x" data-del="${e.id}" aria-label="Elimina misurazione">✕</button></div>`;
+      const vals = HFIELDS.filter((f) => num(e[f[0]]) != null).map((f) => f[1] + " " + fmt(num(e[f[0]])) + " " + f[2]).join(" Â· ");
+      return `<div class="card hrow"><div class="grow"><b>${day}</b><p>${vals}</p></div><button class="x" data-del="${e.id}" aria-label="Elimina misurazione">âœ•</button></div>`;
     }).join("");
     $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a><h1>Salute fisica</h1><p>${P.name}</p></header>
       <div class="tiles">${tile("Peso", lastVal("peso"), "kg", "peso")}${tile("BMI", bmi(), "", null)}${tile("Vita", lastVal("vita"), "cm", "vita")}${tile("Altezza", num(hl.height), "cm", null)}</div>
@@ -552,7 +552,7 @@
     const S = SESS(s);
     $app.innerHTML = `
       <header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a>
-        <h1>${S.title} · Sett. ${w}</h1><p>${PROFILES[profile].name} · ${S.sub}</p>${PROFILES[profile].diary ? `<a class="dlink" href="#/diario/${w}/${s}">${IC.note} Aggiungi i dati di questo allenamento</a>` : ""}
+        <h1>${S.title} Â· Sett. ${w}</h1><p>${PROFILES[profile].name} Â· ${S.sub}</p>${PROFILES[profile].diary ? `<a class="dlink" href="#/diario/${w}/${s}">${IC.note} Aggiungi i dati di questo allenamento</a>` : ""}
         <div class="pg-bar"><span id="gp"></span></div></header>
       <div id="list"></div>`;
     const list = $app.querySelector("#list");
@@ -574,7 +574,7 @@
   }
   function celebrate() {
     const m = pick("done");
-    const o = h(`<div class="cele"><div class="cc"><div class="em">🏆</div><h2>Allenamento completato!</h2><p>${esc(m)}</p><button class="btn" id="cok">Chiudi</button></div></div>`);
+    const o = h(`<div class="cele"><div class="cc"><div class="em">ðŸ†</div><h2>Allenamento completato!</h2><p>${esc(m)}</p><button class="btn" id="cok">Chiudi</button></div></div>`);
     document.body.appendChild(o);
     o.querySelector("#cok").onclick = () => o.remove();
     say(m);
@@ -588,9 +588,9 @@
     let chips = "";
     if (it.kind === "cardio") { const cp = it.plan(w); chips = "<i>" + Math.round(cp.segs.reduce((x, s) => x + s.s, 0) / 60) + " min</i><i>guidato a voce</i>"; }
     else if (it.kind === "mob") chips = `<i>${mmss(it.secs)} min</i><i>${it.list.length} esercizi</i>`;
-    else if (it.kind === "warmup") chips = `<i>1–2 serie leggere</i>`;
-    else if (it.kind === "time") chips = `<i>${at(it.sets, w)} × ${at(it.secs, w)} sec</i>`;
-    else chips = `<i>${at(it.sets, w)} × ${at(it.reps, w)}${it.side ? " per lato" : ""}</i>`;
+    else if (it.kind === "warmup") chips = `<i>1â€“2 serie leggere</i>`;
+    else if (it.kind === "time") chips = `<i>${at(it.sets, w)} Ã— ${at(it.secs, w)} sec</i>`;
+    else chips = `<i>${at(it.sets, w)} Ã— ${at(it.reps, w)}${it.side ? " per lato" : ""}</i>`;
     if (it.tempo) chips += `<i>tempo ${at(it.tempo, w)}</i>`;
     if (at(it.rest, w)) chips += `<i>rec ${mmss(at(it.rest, w))}</i>`;
     if (it.assumed) chips += `<i class="warn">da verificare</i>`;
@@ -658,8 +658,8 @@
         const sub = h(`<div class="sub"><h4>${k + 1}. ${esc(e.name)} <em>${esc(e.alt)}</em></h4>
           <div class="media" style="margin-top:10px"></div><p>${esc(e.how)}</p>
           <ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-          ${e.err ? `<p class="err">⚠ <b>Errore comune:</b> ${esc(e.err)}</p>` : ""}
-          <span class="chip">⏱ ${e.secs} secondi</span></div>`);
+          ${e.err ? `<p class="err">âš  <b>Errore comune:</b> ${esc(e.err)}</p>` : ""}
+          <span class="chip">â± ${e.secs} secondi</span></div>`);
         sub.querySelector(".media").appendChild(animEl(id, true));
         body.appendChild(sub);
       });
@@ -668,7 +668,7 @@
     function buildWarmup() {
       body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
       const e = EX[it.target];
-      body.appendChild(h(`<div class="lbl">Esercizio di riferimento · ${esc(e.name)}</div>`));
+      body.appendChild(h(`<div class="lbl">Esercizio di riferimento Â· ${esc(e.name)}</div>`));
       const m = h(`<div class="media"></div>`); m.appendChild(animEl(it.target)); body.appendChild(m);
       body.appendChild(actions());
     }
@@ -678,17 +678,17 @@
       body.appendChild(h(`<div class="lbl">Come si esegue</div>`));
       body.appendChild(h(`<p class="how">${esc(e.how)}</p>`));
       body.appendChild(h(`<ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`));
-      if (e.err) body.appendChild(h(`<p class="err">⚠ <b>Errore comune:</b> ${esc(e.err)}</p>`));
+      if (e.err) body.appendChild(h(`<p class="err">âš  <b>Errore comune:</b> ${esc(e.err)}</p>`));
       if (it.tempo) body.appendChild(h(`<p class="muted"><b>Tempo ${at(it.tempo, w)}:</b> ${esc(tempoText(at(it.tempo, w)))}</p>`));
       if (it.note) body.appendChild(h(`<p class="muted"><b>Nota:</b> ${esc(it.note)}</p>`));
-      if (it.assumed) body.appendChild(h(`<p class="muted">Nel video questo esercizio non era visibile: è un'ipotesi.</p>`));
+      if (it.assumed) body.appendChild(h(`<p class="muted">Nel video questo esercizio non era visibile: Ã¨ un'ipotesi.</p>`));
       const n = at(it.sets, w), isT = it.kind === "time", rest = at(it.rest, w);
       const rowsData = [];
       if (!isT) {
-        const cb = h('<button class="btn coachbtn">🎧 Fai la prossima serie con il coach</button>');
+        const cb = h('<button class="btn coachbtn">ðŸŽ§ Fai la prossima serie con il coach</button>');
         cb.onclick = () => {
           const k = rowsData.findIndex((x) => !x.S_.done);
-          if (k < 0) { toast("Hai già completato tutte le serie, grande!"); return; }
+          if (k < 0) { toast("Hai giÃ  completato tutte le serie, grande!"); return; }
           coachSet({ name: e.name, reps: at(it.reps, w), tempo: it.tempo ? at(it.tempo, w) : null, set: k + 1, of: n, side: it.side, onDone: () => { if (!rowsData[k].S_.done) rowsData[k].chk.click(); } });
         };
         body.appendChild(cb);
@@ -730,7 +730,7 @@
         const nx = SESS(s).items[i + 1];
         if (!nx) return;
         const nm = nx.label || (EX[nx.ex] && EX[nx.ex].name) || "il prossimo esercizio";
-        startTimer(rest || 30, "Recupero · poi " + nm, null, "rest");
+        startTimer(rest || 30, "Recupero Â· poi " + nm, null, "rest");
       }
       function afterCheck() {
         save();
@@ -751,8 +751,8 @@
   function coachSet(o) {
     stopCoach(); stopTimer();
     const per = o.tempo ? String(o.tempo).split("-").reduce((s, x) => s + (+x || 0), 0) : 4;
-    const el = h(`<div class="coach"><div class="cc2"><small>${esc(o.name)} · serie ${o.set} di ${o.of}${o.side ? " (per lato)" : ""}</small>
-      <div class="big" id="cn">3</div><div class="cm" id="cm">Preparati…</div>
+    const el = h(`<div class="coach"><div class="cc2"><small>${esc(o.name)} Â· serie ${o.set} di ${o.of}${o.side ? " (per lato)" : ""}</small>
+      <div class="big" id="cn">3</div><div class="cm" id="cm">Preparatiâ€¦</div>
       <div class="pg-bar"><span id="cp" style="width:0"></span></div>
       <button class="btn ghost" id="cs">Ferma</button></div></div>`);
     document.body.appendChild(el);
@@ -762,7 +762,7 @@
     const name = (PROFILES[profile] || PROFILES.martina).name;
     const cues = {};
     cues[1] = "Controlla il movimento!";
-    if (o.reps >= 6) cues[Math.round(o.reps / 2)] = "Metà serie! Tieni il ritmo e respira.";
+    if (o.reps >= 6) cues[Math.round(o.reps / 2)] = "MetÃ  serie! Tieni il ritmo e respira.";
     if (o.reps >= 8) cues[o.reps - 3] = "Ultime tre, non mollare!";
     if (o.reps >= 4) cues[o.reps - 1] = "Ancora una! Spingi, dai!";
     cues[o.reps] = "Fatto! Che serie, " + name + "!";
@@ -806,7 +806,7 @@
     stopRun(); stopTimer(); stopCoach();
     const segs = o.segs, total = segs.reduce((a, s) => a + s.s, 0), name = (PROFILES[profile] || PROFILES.martina).name;
     const el = h(`<div class="coach run"><div class="cc2"><small>${esc(o.name)}</small>
-      <div class="phase-l" id="rp">…</div><div class="big" id="rt2">00:00</div>
+      <div class="phase-l" id="rp">â€¦</div><div class="big" id="rt2">00:00</div>
       <div class="cm" id="rnx"></div><div class="pg-bar"><span id="rpg" style="width:0"></span></div>
       <div class="rmeta" id="rmeta"></div>
       <div class="rbtns"><button class="btn ghost" id="rpause">Pausa</button><button class="btn ghost" id="rstop">Ferma</button></div></div></div>`);
@@ -820,7 +820,7 @@
       const sg = segs[i]; run.segEnd = Date.now() + sg.s * 1000;
       el.className = "coach run t-" + typeCls(sg.t);
       $("#rp").textContent = RUNLBL[sg.t] || sg.l;
-      const nx = segs[i + 1]; $("#rnx").textContent = sg.l + (nx ? "  ·  poi: " + (RUNLBL[nx.t] || nx.l).toLowerCase() + " " + fm(nx.s) : "  ·  ultimo tratto!");
+      const nx = segs[i + 1]; $("#rnx").textContent = sg.l + (nx ? "  Â·  poi: " + (RUNLBL[nx.t] || nx.l).toLowerCase() + " " + fm(nx.s) : "  Â·  ultimo tratto!");
       $("#rmeta").textContent = "Tratto " + (i + 1) + " di " + segs.length;
       beep();
       let m;
@@ -865,23 +865,23 @@
     clearAnims(); stopTimer();
     const P = PROFILES[profile];
     $app.innerHTML = `<header class="bar-top"><a class="back" href="#/">${IC.back} Indietro</a><h1>Sincronizzazione</h1><p>Profilo di ${P.name}</p></header>
-      <div class="tip"><b>Come funziona</b><p>Inserisci lo stesso codice su tutti i telefoni. I progressi di Martina e Lorenzo restano separati, ma ognuno ritrova i propri su ogni telefono su cui inserisce il codice. Il codice è privato: non condividerlo con altri.</p></div>
+      <div class="tip"><b>Come funziona</b><p>Inserisci lo stesso codice su tutti i telefoni. I progressi di Martina e Lorenzo restano separati, ma ognuno ritrova i propri su ogni telefono su cui inserisce il codice. Il codice Ã¨ privato: non condividerlo con altri.</p></div>
       ${syncReady() ? `<div class="tip"><b>Codice di sincronizzazione</b>
         <input id="code" class="codein" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="almeno 8 caratteri (lettere e numeri)" value="${esc(syncCode)}">
         <button class="btn" id="savecode">Salva e sincronizza</button>
         <button class="btn ghost" id="gen">Genera un codice casuale</button>
-        <p id="smsg" class="muted"></p></div>` : `<div class="tip"><b>Non ancora attiva</b><p>La sincronizzazione online non è ancora configurata.</p></div>`}
+        <p id="smsg" class="muted"></p></div>` : `<div class="tip"><b>Non ancora attiva</b><p>La sincronizzazione online non Ã¨ ancora configurata.</p></div>`}
       <div class="foot">Versione ${VERSION}</div>`;
     const inp = $app.querySelector("#code"); if (!inp) return;
     const msg = $app.querySelector("#smsg");
     $app.querySelector("#gen").onclick = () => {
       const c = Array.from(crypto.getRandomValues(new Uint8Array(10))).map((n) => "abcdefghjkmnpqrstuvwxyz23456789"[n % 31]).join("");
-      inp.value = c; msg.textContent = "Annota questo codice: ti servirà sull'altro telefono.";
+      inp.value = c; msg.textContent = "Annota questo codice: ti servirÃ  sull'altro telefono.";
     };
     $app.querySelector("#savecode").onclick = async () => {
       const c = inp.value.trim().toLowerCase();
       if (!/^[a-z0-9]{8,40}$/.test(c)) { msg.textContent = "Il codice deve avere almeno 8 caratteri, solo lettere e numeri."; return; }
-      setSyncCode(c); msg.textContent = "Sincronizzo…"; await pull();
+      setSyncCode(c); msg.textContent = "Sincronizzoâ€¦"; await pull();
       msg.textContent = syncStatus === "ok" ? "Fatto: i dati sono sincronizzati." : "Non riesco a collegarmi. Controlla la connessione e riprova.";
     };
   }

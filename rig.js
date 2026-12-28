@@ -381,8 +381,8 @@
     BF({ aNr: [38, -50], aFr: [-38, -50], eN: 1, eF: -1 }),
     BF({ aNr: [14, -64], aFr: [-14, -64], eN: 1, eF: -1 })] };
   X.swing = { view: "front", bg: "wall", ms: 800, keys: [
-    BF({ aNr: [-34, 14], aFr: [34, 14], eN: 1, eF: -1 }),
-    BF({ aNr: [66, -6], aFr: [-66, -6], eN: 1, eF: -1 })] };
+    BF({ aNr: [-34, 14], aFr: [34, 14], eN: -1, eF: 1 }),
+    BF({ aNr: [66, -6], aFr: [-66, -6], eN: -1, eF: 1 })] };
   X.wgs = { view: "side", bg: "wall", ms: 1100, keys: [
     B({ hip: [105, 225], lean: 62, nod: -12, lN: [172, 262], lF: [14, 250], kF: -1, fF: 60, aN: [168, 262], aF: [152, 262], eN: 1, eF: 1 }),
     B({ hip: [105, 222], lean: 50, nod: -4, lN: [172, 262], lF: [14, 248], kF: -1, fF: 60, aN: [150, 112], aF: [152, 262], eN: 1, eF: 1 })] };

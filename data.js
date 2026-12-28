@@ -209,15 +209,25 @@ const MOB_NOTE = "Ripeti ogni esercizio per almeno 30 secondi. Se senti il bisog
 const fm = (s) => (s % 60 === 0 ? s / 60 + "'" : Math.floor(s / 60) + "'" + String(s % 60).padStart(2, "0") + '"');
 
 /* Martina: corsa da (quasi) zero, camminata alternata a corsa leggera */
-const MA_RW = [[60, 120, 8], [120, 120, 6], [180, 120, 5], [300, 120, 4], [480, 120, 3], [600, 120, 3]];
-function maPlan(w) {
-  const [r, c, n] = MA_RW[w - 1];
+/* Martina: riparte dopo uno stop, ma arriva da corse di 5-8,5 km a 7'00"-8'00"/km (Apple Watch).
+   Corsa 1 = ripresa a intervalli lunghi; Corsa 2 = corsa continua che cresce di settimana in settimana. */
+const MA_C1 = [[300, 60, 5], [420, 60, 4], [600, 60, 3], [720, 60, 3], [1080, 60, 2], [1200, 60, 2]];   // [corsa s, cammino s, ripetizioni]
+const MA_C2 = [1200, 1500, 1800, 2100, 2400, 2700];                                                       // minuti di corsa continua (s)
+function maPlan(w, v) {
   const segs = [{ t: "warm", s: 300, l: "Camminata veloce" }];
-  for (let i = 0; i < n; i++) { segs.push({ t: "run", s: r, l: "Corri piano" }); if (i < n - 1) segs.push({ t: "walk", s: c, l: "Cammina" }); }
+  let sum;
+  if (v === 2) {
+    const m = MA_C2[w - 1]; segs.push({ t: "run", s: m, l: "Corri a ritmo facile" });
+    sum = "5' cammini veloce · " + fm(m) + " di corsa continua facile · 5' defaticamento";
+  } else {
+    const [r, c, n] = MA_C1[w - 1];
+    for (let i = 0; i < n; i++) { segs.push({ t: "run", s: r, l: "Corri piano" }); if (i < n - 1) segs.push({ t: "walk", s: c, l: "Cammina" }); }
+    sum = "5' cammini veloce · " + n + " × (" + fm(r) + " corri + " + fm(c) + " cammini) · 5' defaticamento";
+  }
   segs.push({ t: "cool", s: 300, l: "Camminata di defaticamento" });
-  return { segs, sum: "5' cammini veloce · " + n + " × (" + fm(r) + " corri + " + fm(c) + " cammini) · 5' defaticamento" };
+  return { segs, sum };
 }
-const MA_NOTE = "Corri a un ritmo da chiacchierata: devi riuscire a dire una frase intera senza affanno. Se non ce la fai, rallenta o cammina di più. Passi corti, spalle rilassate, respiro regolare. Se un giorno è troppo duro, ripeti la settimana precedente: va benissimo.";
+const MA_NOTE = "Ritmo facile: per te significa circa 7'45\"–8'30\" al km, con un battito sotto i 160 bpm (nelle tue corse di febbraio andavi a 153–156 bpm a 8'00\"). Devi riuscire a dire una frase intera. Se parti troppo forte rallenta o cammina: dopo uno stop il fiato torna prima delle gambe, quindi non inseguire i tuoi vecchi ritmi. Se un giorno è troppo duro, ripeti la settimana precedente.";
 
 /* Lorenzo: ha già corso, quindi intervalli veri + corsa continua */
 const LO_INT = [[5, 120, 120], [6, 120, 120], [5, 180, 120], [6, 180, 120], [4, 300, 120], [5, 300, 120]];
@@ -237,7 +247,7 @@ function loCont(w) {
 const LO_NOTE_INT = "Nei tratti «veloci» vai a un ritmo impegnativo ma sostenibile (circa 7–8 su 10), nei tratti «piano» recupera correndo molto lento. Non partire troppo forte nel primo intervallo.";
 const LO_NOTE_CONT = "Ritmo facile da chiacchierata per tutto il tempo: è l'allenamento che costruisce la base. Se ti senti bene nella parte finale, non accelerare: finisci con la stessa cadenza.";
 
-const CARDIO_M = (title, sub) => ({ title, sub, items: [{ ph: "main", kind: "cardio", label: "Corsa e cammina", alt: "Corsa a intervalli per partire da zero", plan: maPlan, note: MA_NOTE }] });
+const CARDIO_M = (title, sub, v) => ({ title, sub, items: [{ ph: "main", kind: "cardio", label: v === 2 ? "Corsa continua" : "Corsa e cammina", alt: v === 2 ? "Corsa continua a ritmo facile" : "Ripresa a intervalli lunghi", plan: (w) => maPlan(w, v), note: MA_NOTE }] });
 const CARDIO_L1 = { title: "Cardio 1", sub: "Intervalli", items: [{ ph: "main", kind: "cardio", label: "Corsa a intervalli", alt: "Interval running", plan: loInt, note: LO_NOTE_INT }] };
 const CARDIO_L2 = { title: "Cardio 2", sub: "Corsa continua", items: [{ ph: "main", kind: "cardio", label: "Corsa continua facile", alt: "Easy steady run", plan: loCont, note: LO_NOTE_CONT }] };
 
@@ -275,11 +285,11 @@ const PLANS = {
         ]
       }
       ,
-      C: CARDIO_M("Corsa 1", "Cardio da zero"),
-      D: CARDIO_M("Corsa 2", "Cardio da zero")
+      C: CARDIO_M("Corsa 1", "Intervalli lunghi", 1),
+      D: CARDIO_M("Corsa 2", "Corsa continua", 2)
     },
     order: ["A", "B", "C", "D"],
-    cardioNote: (w) => "Corsa: " + MA_RW[w - 1][2] + " × (" + fm(MA_RW[w - 1][0]) + " corri + " + fm(MA_RW[w - 1][1]) + " cammini), due volte a settimana. Settimana tipo: forza A, corsa, forza B, corsa.",
+    cardioNote: (w) => "Corsa 1: " + MA_C1[w - 1][2] + " × (" + fm(MA_C1[w - 1][0]) + " corri + " + fm(MA_C1[w - 1][1]) + " cammini). Corsa 2: " + fm(MA_C2[w - 1]) + " di corsa continua. Settimana tipo: forza A, corsa 1, forza B, corsa 2.",
     weekNotes: WEEK_NOTES
   },
 
@@ -366,11 +376,11 @@ const GUIDE_BY = {
       "Gli esercizi, l'ordine, i video e i numeri sono quelli della scheda della tua coach. I video sono tagliati sul movimento esatto di ogni esercizio e funzionano anche senza internet."] },
     { t: "La progressione", p: [
       "Nel video della tua scheda si vedono i numeri della **settimana 1** (A e B) e della **settimana 4** (B). Le altre settimane le ho ricavate con la stessa logica (circa +1 ripetizione ogni 3 settimane, recuperi invariati): conferma sempre con la tua coach, perché l'aumento di kg o ripetizioni lo decide lei."] },
-    { t: "Corsa da zero: come funziona", p: [
-      "Parti con tratti di corsa leggera alternati a camminata: la settimana 1 sono 8 volte 1 minuto di corsa e 2 di camminata, e a ogni settimana i tratti di corsa si allungano fino a 10 minuti. Ogni uscita comincia con 5 minuti di camminata veloce e finisce con 5 di defaticamento.",
-      "Il ritmo giusto è quello da chiacchierata: se non riesci a dire una frase intera, rallenta. Non serve correre veloce, serve costanza. Se una settimana è troppo dura, ripeti quella precedente.",
-      "L'app ti guida con un timer a voce che dice quando correre e quando camminare. Tieni lo schermo acceso (l'app prova a farlo da sola) e metti le cuffie.",
-      "Alla fine puoi inserire i chilometri percorsi. Se hai dolore alle ginocchia o alle caviglie, fermati e consulta un medico o un fisioterapista."] },
+    { t: "Le corse: come riparti", p: [
+      "Dalle foto dell'Apple Watch vedo che correvi 5 km a 7'00\"/km, 6,4 km a 7'48\" e 8,5 km in 69 minuti a 8'03\"/km. Ora riparti dopo uno stop, quindi il piano ti riporta lì senza bruciare le tappe: non è da zero.",
+      "**Corsa 1** (intervalli lunghi): la settimana 1 sono 5 × (5' di corsa + 1' di camminata); poi i tratti si allungano fino a 2 × 20'. **Corsa 2** (continua): parte da 20' e sale di 5' a settimana fino a 45'. Ogni uscita comincia con 5' di camminata veloce e finisce con 5' di defaticamento.",
+      "Ritmo facile: circa 7'45\"–8'30\"/km e battito sotto i 160 bpm. Se non riesci a dire una frase intera, rallenta. Se una settimana è troppo dura, ripeti la precedente: dopo uno stop il fiato torna prima delle gambe.",
+      "L'app ti guida con un timer a voce che dice quando correre e quando camminare. Tieni lo schermo acceso (l'app prova a farlo da sola) e metti le cuffie. Alla fine puoi segnare i chilometri. Se hai dolore a ginocchia o caviglie, fermati e consulta un medico o un fisioterapista."] },
     { t: "Diario allenamenti", p: [
       "Nel **Diario** (menu ⚙ o riquadro nella home) registri i dati reali di ogni seduta: durata, distanza, battito medio e massimo, calorie e sforzo percepito. Li leggi dall'app Fitness o Salute del tuo iPhone / Apple Watch e li riporti qui.",
       "Dentro ogni allenamento trovi anche il pulsante **«Aggiungi i dati di questo allenamento»**, che apre il diario già compilato con la seduta e la settimana giusta.",

@@ -275,6 +275,26 @@
     const zl = [zH, -zH], za = [zS, -zS];
     const knee = [P(kn[0].j, zl[0]), P(kn[1].j, zl[1])], ank = [P(kn[0].e, zl[0]), P(kn[1].e, zl[1])];
     const elb = [P(el[0].j, za[0]), P(el[1].j, za[1])], wr = [P(el[0].e, za[0]), P(el[1].e, za[1])];
+    if (front) {
+      // braccia che passano davanti al busto (es. incrociate): le porto davanti al petto invece che dentro al corpo,
+      // mantenendo invariata la lunghezza dei segmenti
+      const cx = hipC.x, yH = hipC.y, yS = shC.y;
+      const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      const inBody = (p) => { const dy = (p.y - yH) / Math.max(0.01, yS - yH); if (dy < -0.05 || dy > 1.08) return 0; const hw = 0.175; return smooth((hw + 0.01 - Math.abs(p.x - cx)) / 0.08) * smooth((dy + 0.05) / 0.2) * smooth((1.08 - dy) / 0.12); };
+      const place = (from, to, L, zt) => {
+        const dz = zt - from.z, dx = to.x - from.x, dy = to.y - from.y, n = Math.hypot(dx, dy);
+        const t2 = Math.sqrt(Math.max(L * L - dz * dz, 1e-4)), k = n > 1e-5 ? t2 / n : 0;
+        to.x = from.x + dx * k; to.y = from.y + dy * k; to.z = zt;
+      };
+      for (let i = 0; i < 2; i++) {
+        const Z = i === 0 ? 0.25 : 0.31;
+        const be = inBody(elb[i]), bw = inBody(wr[i]);
+        const e0 = elb[i].clone(), w0 = wr[i].clone();
+        if (be > 0) place(shs[i], elb[i], I.LEN.ua * S, Z * be);
+        const zw = Math.max(Z * bw, elb[i].z * 0.9);
+        if (bw > 0 || be > 0) place(elb[i], wr[i], I.LEN.fa * S, zw);
+      }
+    }
 
     // riferimento del busto
     const axisV = shC.clone().sub(hipC).normalize();
@@ -441,7 +461,7 @@
         const w = Math.max(160, Math.round(r.width * dpr)), h = Math.max(160, Math.round(r.height * dpr));
         if (a.canvas.width !== w || a.canvas.height !== h) { a.canvas.width = w; a.canvas.height = h; }
         const tt = performance.now();
-        const sp = renderTo(a.an, a.ctx, w, h, now, false);
+        const sp = renderTo(a.an, a.ctx, w, h, global.__rigT != null ? global.__rigT : now, false);
         tAcc += performance.now() - tt; if (++frames >= 40) { if (tAcc / frames > 30 && quality > 0.8) quality = Math.max(0.8, quality - 0.4); frames = 0; tAcc = 0; }
         const t = (a.an.cfg.c && a.an.cfg.c[sp.idx]) || "";
         if (a.capTxt !== t) { a.capTxt = t; a.cap.textContent = t; }
