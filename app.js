@@ -1,20 +1,42 @@
 /* ============================================================
-   App allenamento 6 settimane — PWA vanilla JS
+   App allenamento 6 settimane — PWA vanilla JS (v3)
+   Profili separati: Martina e Lorenza
    ============================================================ */
 (function () {
   "use strict";
 
+  const VERSION = "3.0";
+  const PROFILES = {
+    martina: { name: "Martina", a: "#ff4d8d", b: "#ff8a5b" },
+    lorenza: { name: "Lorenza", a: "#7c5cff", b: "#22b8ff" }
+  };
+  const META = "wk6.meta";
   const $app = document.getElementById("app");
   const $rest = document.getElementById("rest");
-  const STORE = "wk6.v1";
 
-  /* ---------- stato persistente ---------- */
-  let state = load();
-  function load() {
-    try { return Object.assign({ logs: {}, lastKg: {}, week: 1 }, JSON.parse(localStorage.getItem(STORE) || "{}")); }
-    catch (e) { return { logs: {}, lastKg: {}, week: 1 }; }
+  /* ---------- stato persistente (uno per profilo) ---------- */
+  let profile = null;
+  let state = null;
+  try { const m = JSON.parse(localStorage.getItem(META) || "{}"); if (PROFILES[m.profile]) profile = m.profile; } catch (e) {}
+  function stateKey() { return "wk6.p." + profile; }
+  function loadState() {
+    const base = { logs: {}, lastKg: {}, week: 1 };
+    try { return Object.assign(base, JSON.parse(localStorage.getItem(stateKey()) || "{}")); } catch (e) { return base; }
   }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function save() { try { if (profile) localStorage.setItem(stateKey(), JSON.stringify(state)); } catch (e) {} }
+  function setProfile(p) {
+    profile = p; state = p ? loadState() : null;
+    try { localStorage.setItem(META, JSON.stringify({ profile: p })); } catch (e) {}
+    applyTheme();
+  }
+  function applyTheme() {
+    const P = PROFILES[profile] || PROFILES.martina, r = document.documentElement.style;
+    r.setProperty("--c1", P.a); r.setProperty("--c2", P.b);
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = P.a;
+  }
+  if (profile) state = loadState();
+  applyTheme();
+
   const key = (w, s, i) => "w" + w + s + i;
   const log = (w, s, i) => state.logs[key(w, s, i)] || (state.logs[key(w, s, i)] = { sets: [], done: false });
 
@@ -22,56 +44,48 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mmss = (s) => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
   const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const IC = {
+    back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    swap: '<svg class="i" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>',
+    play: '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
+    check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  };
 
   let intervals = [];
   function clearAnims() { intervals.forEach(clearInterval); intervals = []; }
 
-  /* ---------- animazione da fotogrammi ---------- */
-  function alzateSVG() {
+  /* ---------- animazioni ---------- */
+  function alzateSVG(sz) {
     return `<svg class="alz" viewBox="0 0 200 260" aria-label="Alzate laterali">
       <circle cx="100" cy="42" r="20" fill="#d9d9e3"/>
       <rect x="82" y="66" width="36" height="84" rx="14" fill="#8e8ea6"/>
       <rect x="84" y="148" width="14" height="86" rx="7" fill="#6c6c86"/>
       <rect x="102" y="148" width="14" height="86" rx="7" fill="#6c6c86"/>
-      <g class="arm l" style="transform-origin:86px 78px"><rect x="78" y="76" width="10" height="70" rx="5" fill="#ff4d8d"/><rect x="68" y="140" width="28" height="12" rx="5" fill="#33334a"/></g>
-      <g class="arm r" style="transform-origin:114px 78px"><rect x="112" y="76" width="10" height="70" rx="5" fill="#ff4d8d"/><rect x="104" y="140" width="28" height="12" rx="5" fill="#33334a"/></g>
+      <g class="arm l" style="transform-origin:86px 78px"><rect x="78" y="76" width="10" height="70" rx="5" fill="var(--c1)"/><rect x="68" y="140" width="28" height="12" rx="5" fill="#33334a"/></g>
+      <g class="arm r" style="transform-origin:114px 78px"><rect x="112" y="76" width="10" height="70" rx="5" fill="var(--c1)"/><rect x="104" y="140" width="28" height="12" rx="5" fill="#33334a"/></g>
     </svg>`;
   }
   function animEl(id) {
     const e = EX[id];
     const box = h(`<div class="anim"></div>`);
     if (e.svg === "alzate") { box.innerHTML = alzateSVG(); box.classList.add("svg"); return box; }
-    if (e.frames) {
-      const v = document.createElement("video");
-      v.src = "vid/" + id + ".mp4"; v.poster = "img/" + id + "_1.jpg";
-      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
-      v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-label", e.name);
-      v.addEventListener("canplay", () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
-      v.addEventListener("click", () => { v.paused ? v.play() : v.pause(); });
-      box.appendChild(v);
-      return box;
-    }
-    const imgs = [];
-    for (let i = 1; i <= e.frames; i++) {
-      const im = new Image(); im.src = "img/" + id + "_" + i + ".jpg"; im.alt = e.name; im.decoding = "async";
-      if (i > 1) im.classList.add("off");
-      box.appendChild(im); imgs.push(im);
-    }
-    if (imgs.length > 1) {
-      // ping-pong: 1,2,3,2,1,2,...
-      const seq = []; for (let i = 0; i < imgs.length; i++) seq.push(i); for (let i = imgs.length - 2; i > 0; i--) seq.push(i);
-      let p = 0;
-      intervals.push(setInterval(() => {
-        p = (p + 1) % seq.length;
-        imgs.forEach((im, k) => im.classList.toggle("off", k !== seq[p]));
-      }, 650));
-    }
+    const v = document.createElement("video");
+    v.src = "vid/" + id + ".mp4"; v.poster = "img/" + id + "_1.jpg";
+    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-label", e.name);
+    v.addEventListener("canplay", () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+    v.addEventListener("click", () => { v.paused ? v.play() : v.pause(); });
+    box.appendChild(v);
     return box;
   }
+  function thumbHTML(id, n) {
+    const e = EX[id];
+    const inner = e.svg ? alzateSVG() : `<img src="img/${id}_1.jpg" alt="" loading="lazy">`;
+    return `<span class="thumb" style="${e.svg ? "background:var(--soft)" : ""}">${inner}<b class="n">${n}</b></span>`;
+  }
 
-  /* ---------- timer recupero / conto alla rovescia ---------- */
-  let timer = null; // {end, label, onEnd}
-  let tick = null;
+  /* ---------- timer ---------- */
+  let timer = null, tick = null;
   function beep() {
     try {
       const A = window.AudioContext || window.webkitAudioContext; const c = new A();
@@ -100,57 +114,84 @@
     if (a === "p15") timer.end += 15000; else stopTimer();
   });
 
-  /* ---------- schermate ---------- */
-  function itemCount(s) { return SESSIONS[s].items.length; }
+  /* ---------- progressi ---------- */
+  const itemCount = (s) => SESSIONS[s].items.length;
   function doneCount(w, s) {
     let n = 0; SESSIONS[s].items.forEach((_, i) => { if ((state.logs[key(w, s, i)] || {}).done) n++; }); return n;
   }
 
-  function renderHome() {
+  /* ---------- schermata: scelta profilo ---------- */
+  function renderPicker() {
     clearAnims(); stopTimer();
-    const w = state.week;
-    const total = 6 * 2 * 1;
-    let sessDone = 0;
-    for (let k = 1; k <= 6; k++) ["A", "B"].forEach((s) => { if (doneCount(k, s) === itemCount(s)) sessDone++; });
-    const pills = [1, 2, 3, 4, 5, 6].map((k) => {
-      const a = doneCount(k, "A") === itemCount("A"), b = doneCount(k, "B") === itemCount("B");
-      return `<button class="pill ${k === w ? "sel" : ""}" data-w="${k}">${k}<i class="${a && b ? "ok" : a || b ? "half" : ""}"></i></button>`;
+    const cards = Object.keys(PROFILES).map((id) => {
+      const P = PROFILES[id];
+      let done = 0;
+      try {
+        const st = JSON.parse(localStorage.getItem("wk6.p." + id) || "{}");
+        done = Object.values(st.logs || {}).filter((l) => l.done).length;
+      } catch (e) {}
+      return `<button class="who" data-p="${id}"><span class="av" style="--a:${P.a};--b:${P.b}">${P.name[0]}</span>
+        <span><b>${P.name}</b><small>${done ? done + " esercizi completati" : "Nessun progresso ancora"}</small></span><span class="go">›</span></button>`;
     }).join("");
-    const card = (s) => {
-      const d = doneCount(w, s), n = itemCount(s), pct = Math.round((d / n) * 100);
-      return `<a class="card sess" href="#/w/${w}/${s}">
-        <div class="badge">${s}</div>
-        <div class="grow"><h3>${SESSIONS[s].title}</h3><p>${SESSIONS[s].sub} · ${n} esercizi</p>
-        <div class="bar"><span style="width:${pct}%"></span></div></div>
-        <div class="chev">${d === n ? "✓" : d + "/" + n}</div></a>`;
-    };
-    $app.innerHTML = `
-      <header class="top"><h1>Piano 6 settimane</h1><p>2 allenamenti a settimana · ${sessDone}/${total} completati</p></header>
-      <div class="pills">${pills}</div>
-      <section class="note"><b>Settimana ${w}</b><p>${WEEK_NOTES[w]}</p></section>
-      ${card("A")}${card("B")}
-      <section class="note small"><b>Come progredire</b>
-        <p>Quando completi tutte le serie al massimo delle ripetizioni previste con tecnica pulita, aumenta il carico di 1–2 kg. I kg che inserisci vengono ricordati per la volta successiva.</p></section>
-      <div class="foot"><button class="link" id="reset">Azzera tutti i dati</button></div>`;
-    $app.querySelector(".pills").addEventListener("click", (e) => {
-      const b = e.target.closest("button"); if (!b) return; state.week = +b.dataset.w; save(); renderHome();
-    });
-    $app.querySelector("#reset").onclick = () => { if (confirm("Cancellare tutti i progressi e i carichi salvati?")) { state = { logs: {}, lastKg: {}, week: 1 }; save(); renderHome(); } };
+    $app.innerHTML = `<div class="pick"><h1>Chi si allena?</h1><p>Ogni profilo ha i suoi progressi e i suoi carichi.</p>${cards}
+      <div class="foot">Versione ${VERSION}</div></div>`;
+    $app.querySelectorAll(".who").forEach((b) => b.onclick = () => { setProfile(b.dataset.p); location.hash = "#/"; renderHome(); });
   }
 
+  /* ---------- schermata: home ---------- */
+  function renderHome() {
+    clearAnims(); stopTimer();
+    const w = state.week, P = PROFILES[profile];
+    let sessDone = 0;
+    for (let k = 1; k <= 6; k++) ["A", "B"].forEach((s) => { sessDone += doneCount(k, s); });
+    const all = 6 * (itemCount("A") + itemCount("B")), pct = Math.round((sessDone / all) * 100);
+    const C = 2 * Math.PI * 34, off = C * (1 - pct / 100);
+    const weeks = [1, 2, 3, 4, 5, 6].map((k) => {
+      const a = doneCount(k, "A") === itemCount("A"), b = doneCount(k, "B") === itemCount("B");
+      return `<button class="wk ${k === w ? "sel" : ""}" data-w="${k}"><small>Sett.</small><b>${k}</b><span class="dots"><i class="${a ? "on" : ""}"></i><i class="${b ? "on" : ""}"></i></span></button>`;
+    }).join("");
+    const card = (s) => {
+      const d = doneCount(w, s), n = itemCount(s), p = Math.round((d / n) * 100);
+      return `<a class="card sess" href="#/w/${w}/${s}"><div class="badge">${s}</div>
+        <div class="grow"><h3>${SESSIONS[s].title}</h3><p>${SESSIONS[s].sub} · ${n} esercizi</p>
+        <div class="pg-bar"><span style="width:${p}%"></span></div></div>
+        <div class="cnt ${d === n ? "full" : ""}">${d === n ? "✓" : d + "/" + n}</div></a>`;
+    };
+    $app.innerHTML = `
+      <section class="hero"><div class="row"><div><small>Bentornata</small><h1>Ciao ${P.name}</h1>
+        <p>Piano di 6 settimane · 2 allenamenti a settimana</p></div>
+        <div class="ring"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="34"/><circle class="pg" cx="40" cy="40" r="34" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div></div>
+        <div class="row" style="margin-top:14px"><span style="font-size:13px;opacity:.9">${sessDone} esercizi completati su ${all}</span>
+        <button class="swap" id="swap">${IC.swap} Cambia profilo</button></div></section>
+      <div class="sec">Settimana</div>
+      <div class="weeks">${weeks}</div>
+      <div class="tip"><b>Settimana ${w}</b><p>${WEEK_NOTES[w]}</p></div>
+      <div class="sec">Allenamenti</div>
+      ${card("A")}${card("B")}
+      <div class="tip"><b>Come progredire</b><p>Quando completi tutte le serie al massimo delle ripetizioni previste con tecnica pulita, aumenta il carico di 1–2 kg. I kg che inserisci vengono ricordati per la volta successiva.</p></div>
+      <div class="foot"><button class="link" id="reset">Azzera i dati di ${P.name}</button><br>Versione ${VERSION}</div>`;
+    $app.querySelector(".weeks").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return; state.week = +b.dataset.w; save(); renderHome();
+    });
+    $app.querySelector("#swap").onclick = () => { location.hash = "#/profili"; };
+    $app.querySelector("#reset").onclick = () => {
+      if (confirm("Cancellare progressi e carichi di " + P.name + "?")) { state = { logs: {}, lastKg: {}, week: 1 }; save(); renderHome(); }
+    };
+  }
+
+  /* ---------- schermata: allenamento ---------- */
   function renderWorkout(w, s) {
     clearAnims(); stopTimer();
     const S = SESSIONS[s];
     $app.innerHTML = `
-      <header class="top bar-top"><a class="back" href="#/">‹ Piano</a>
-        <h1>${S.title} · Settimana ${w}</h1><p>${S.sub}</p>
-        <div class="bar big"><span id="gp"></span></div></header>
+      <header class="bar-top"><a class="back" href="#/">${IC.back} Piano</a>
+        <h1>${S.title} · Sett. ${w}</h1><p>${PROFILES[profile].name} · ${S.sub}</p>
+        <div class="pg-bar"><span id="gp"></span></div></header>
       <div id="list"></div>`;
     const list = $app.querySelector("#list");
     S.items.forEach((it, i) => list.appendChild(itemCard(w, s, i, it)));
     updateProgress(w, s);
   }
-
   function updateProgress(w, s) {
     const d = doneCount(w, s), n = itemCount(s);
     const g = $app.querySelector("#gp"); if (g) g.style.width = (d / n) * 100 + "%";
@@ -160,17 +201,19 @@
     const L = log(w, s, i);
     const name = it.kind === "mob" || it.kind === "warmup" ? it.label : EX[it.ex].name;
     const alt = it.ex ? EX[it.ex].alt : "";
-    let summary = "";
-    if (it.kind === "mob") summary = mmss(it.secs) + " min";
-    else if (it.kind === "warmup") summary = "1–2 serie leggere";
-    else if (it.kind === "time") summary = it.secs[w - 1] + " sec";
-    else summary = `${it.sets[w - 1]} × ${it.reps[w - 1]}` + (it.rest ? " · rec " + mmss(it.rest) : "");
+    const thumbId = it.kind === "mob" ? it.list[0] : it.kind === "warmup" ? it.target : it.ex;
+    let chips = "";
+    if (it.kind === "mob") chips = `<i>${mmss(it.secs)} min</i><i>${it.list.length} esercizi</i>`;
+    else if (it.kind === "warmup") chips = `<i>1–2 serie leggere</i>`;
+    else if (it.kind === "time") chips = `<i>${it.secs[w - 1]} secondi</i>`;
+    else chips = `<i>${it.sets[w - 1]} × ${it.reps[w - 1]}</i>` + (it.rest ? `<i>rec ${mmss(it.rest)}</i>` : "");
+    if (it.assumed) chips += `<i class="warn">da verificare</i>`;
 
     const card = h(`<article class="card ex ${L.done ? "done" : ""}">
       <button class="head" aria-expanded="false">
-        <span class="num">${i + 1}</span>
-        <span class="grow"><b>${esc(name)}</b>${alt ? `<em>${esc(alt)}</em>` : ""}<small>${summary}${it.assumed ? " · da verificare" : ""}</small></span>
-        <span class="tick">${L.done ? "✓" : "›"}</span>
+        ${thumbHTML(thumbId, i + 1)}
+        <span class="grow"><span class="t">${esc(name)}</span>${alt ? `<em>${esc(alt)}</em>` : ""}<span class="chips">${chips}</span></span>
+        <span class="tick">${IC.check}</span>
       </button>
       <div class="body" hidden></div></article>`);
     const body = card.querySelector(".body"), head = card.querySelector(".head");
@@ -180,65 +223,57 @@
       card.classList.toggle("open", open);
       if (open && !built) { build(); built = true; }
     };
-
-    function setDone(v) {
-      L.done = v; save(); card.classList.toggle("done", v);
-      card.querySelector(".tick").textContent = v ? "✓" : "›";
-      updateProgress(w, s);
-    }
-
-    function build() {
-      if (it.kind === "mob") buildMob(); else if (it.kind === "warmup") buildWarmup(); else buildReps();
-    }
+    function setDone(v) { L.done = v; save(); card.classList.toggle("done", v); updateProgress(w, s); }
+    function build() { if (it.kind === "mob") buildMob(); else if (it.kind === "warmup") buildWarmup(); else buildReps(); }
 
     function doneButton() {
-      const b = h(`<button class="btn ${L.done ? "ghost" : ""}">${L.done ? "Segna come da fare" : "Segna come fatto"}</button>`);
-      b.onclick = () => { setDone(!L.done); b.textContent = L.done ? "Segna come da fare" : "Segna come fatto"; b.classList.toggle("ghost", L.done); };
+      const b = h(`<button class="btn ${L.done ? "ghost" : ""}">${L.done ? "Segna come da fare" : IC.check + " Segna come fatto"}</button>`);
+      b.onclick = () => { setDone(!L.done); b.innerHTML = L.done ? "Segna come da fare" : IC.check + " Segna come fatto"; b.classList.toggle("ghost", L.done); };
       return b;
     }
-
     function buildMob() {
       if (it.note) body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
-      const tb = h(`<button class="btn">▶ Avvia timer ${mmss(it.secs)}</button>`);
+      const tb = h(`<button class="btn">${IC.play} Avvia timer ${mmss(it.secs)}</button>`);
       tb.onclick = () => startTimer(it.secs, "Mobilità", () => {});
       body.appendChild(tb);
       it.list.forEach((id, k) => {
         const e = EX[id];
         const sub = h(`<div class="sub"><h4>${k + 1}. ${esc(e.name)} <em>${esc(e.alt)}</em></h4>
-          <div class="media"></div><p>${esc(e.how)}</p>
-          <ul>${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-          <div class="chip">⏱ ${e.secs}s</div></div>`);
+          <div class="media" style="margin-top:10px"></div><p>${esc(e.how)}</p>
+          <ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          <span class="chip">⏱ ${e.secs} secondi</span></div>`);
         sub.querySelector(".media").appendChild(animEl(id));
         body.appendChild(sub);
       });
       body.appendChild(doneButton());
     }
-
     function buildWarmup() {
       body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
       const e = EX[it.target];
-      body.appendChild(h(`<p class="muted"><b>Esercizio di riferimento:</b> ${esc(e.name)}</p>`));
+      body.appendChild(h(`<div class="lbl">Esercizio di riferimento · ${esc(e.name)}</div>`));
       const m = h(`<div class="media"></div>`); m.appendChild(animEl(it.target)); body.appendChild(m);
       body.appendChild(doneButton());
     }
-
     function buildReps() {
       const e = EX[it.ex];
       const m = h(`<div class="media"></div>`); m.appendChild(animEl(it.ex)); body.appendChild(m);
+      body.appendChild(h(`<div class="lbl">Come si esegue</div>`));
       body.appendChild(h(`<p class="how">${esc(e.how)}</p>`));
       body.appendChild(h(`<ul class="tips">${e.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`));
-      if (it.note) body.appendChild(h(`<p class="muted">${esc(it.note)}</p>`));
+      if (it.note) body.appendChild(h(`<p class="muted"><b>Nota:</b> ${esc(it.note)}</p>`));
       if (it.assumed) body.appendChild(h(`<p class="muted">Nel video questo esercizio non era visibile: è un'ipotesi.</p>`));
-      const n = it.sets[w - 1];
-      const tbl = h(`<div class="sets"><div class="sr hd"><span>Serie</span><span>${it.kind === "time" ? "Tempo" : "Rip."}</span><span>Kg</span><span>${it.kind === "time" ? "" : "Fatte"}</span><span></span></div></div>`);
+      const n = it.sets[w - 1], isT = it.kind === "time";
+      body.appendChild(h(`<div class="lbl">Serie</div>`));
+      const tbl = h(`<div class="sets"></div>`);
       for (let k = 0; k < n; k++) {
         const S_ = L.sets[k] || (L.sets[k] = { kg: "", reps: "", done: false });
-        const target = it.kind === "time" ? it.secs[w - 1] + "s" : it.reps[w - 1];
+        const target = isT ? it.secs[w - 1] + "s" : it.reps[w - 1];
         const kgPh = state.lastKg[it.ex] || "kg";
-        const row = h(`<div class="sr"><span class="sn">${k + 1}</span><span class="tg">${target}</span>
-          <input inputmode="decimal" class="kg" placeholder="${esc(kgPh)}" value="${esc(S_.kg)}" aria-label="Kg serie ${k + 1}">
-          ${it.kind === "time" ? `<button class="go">▶</button>` : `<input inputmode="numeric" class="rp" placeholder="${target}" value="${esc(S_.reps)}" aria-label="Ripetizioni serie ${k + 1}">`}
-          <button class="chk ${S_.done ? "on" : ""}" aria-label="Serie ${k + 1} completata">✓</button></div>`);
+        const row = h(`<div class="sr ${isT ? "t" : ""}"><span class="sn">${k + 1}</span>
+          <div class="fld"><small>Kg</small><input inputmode="decimal" class="kg" placeholder="${esc(kgPh)}" value="${esc(S_.kg)}" aria-label="Kg serie ${k + 1}"></div>
+          ${isT ? `<div class="fld"><small>Tempo</small><input disabled value="${target}"></div><button class="go" aria-label="Avvia timer">${IC.play}</button>`
+                : `<div class="fld"><small>Rip. (${target})</small><input inputmode="numeric" class="rp" placeholder="${target}" value="${esc(S_.reps)}" aria-label="Ripetizioni serie ${k + 1}"></div>`}
+          <button class="chk ${S_.done ? "on" : ""}" aria-label="Serie ${k + 1} completata">${IC.check}</button></div>`);
         const kg = row.querySelector(".kg"), rp = row.querySelector(".rp"), chk = row.querySelector(".chk"), go = row.querySelector(".go");
         kg.oninput = () => { S_.kg = kg.value; save(); };
         if (rp) rp.oninput = () => { S_.reps = rp.value; save(); };
@@ -258,7 +293,7 @@
       function afterCheck() {
         save();
         const all = L.sets.slice(0, n).length === n && L.sets.slice(0, n).every((x) => x && x.done);
-        if (all !== L.done) setDone(all); else save();
+        if (all !== L.done) setDone(all);
       }
     }
     return card;
@@ -266,7 +301,9 @@
 
   /* ---------- routing ---------- */
   function route() {
-    const m = location.hash.match(/^#\/w\/(\d)\/([AB])$/);
+    const hash = location.hash;
+    if (hash === "#/profili" || !profile) { renderPicker(); window.scrollTo(0, 0); return; }
+    const m = hash.match(/^#\/w\/(\d)\/([AB])$/);
     if (m) renderWorkout(+m[1], m[2]); else renderHome();
     window.scrollTo(0, 0);
   }
@@ -275,5 +312,11 @@
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
+    // ricarica una volta sola quando un nuovo service worker prende il controllo
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloaded || !navigator.serviceWorker.controller) return; reloaded = true;
+      if (!document.querySelector("input:focus")) location.reload();
+    });
   }
 })();

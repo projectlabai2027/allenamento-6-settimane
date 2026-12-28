@@ -1,5 +1,5 @@
 // Service worker: cache-first per funzionare offline in palestra
-const CACHE = "wk6-v2";
+const CACHE = "wk6-v3";
 const FILES = ["./", "index.html", "style.css", "data.js", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const IMGS = {
@@ -39,5 +39,10 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   if (req.headers.has("range")) { e.respondWith(rangeResponse(req)); return; }
-  e.respondWith(caches.match(req).then((r) => r || fetch(req)));
+  const media = /.(mp4|jpg|png)$/.test(new URL(req.url).pathname);
+  if (media) { e.respondWith(caches.match(req).then((r) => r || fetch(req))); return; }
+  // codice e pagine: prima la rete (aggiornamenti subito), poi la cache se offline
+  e.respondWith(fetch(req).then((res) => {
+    const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res;
+  }).catch(() => caches.match(req)));
 });
