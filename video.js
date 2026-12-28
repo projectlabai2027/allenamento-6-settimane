@@ -5,6 +5,7 @@
    ============================================================ */
 (function (global) {
   "use strict";
+  const R3 = global.Rig;   // rig 3D (rig.js + rig3d.js), usato per il profilo di Lorenzo
   const TAL = "The Active Life";
   const V = {
     calci: { yt: "UezSaXf9mtI", by: TAL, t: "Front Leg Swing" },
@@ -93,6 +94,7 @@
   }
   function mount(container, id, o) {
     if (!male && CLIPS[id]) { mountClip(container, id); return {}; }
+    if (R3 && R3.has(id)) return R3.mount(container, id, o);
     const d = info(id);
     container.style.aspectRatio = "16 / 9";
     if (!d) { container.innerHTML = '<div class="novid">Video non disponibile</div>'; return {}; }
@@ -109,12 +111,12 @@
 
   global.Rig = {
     mount,
-    stopAll() {},
-    setWho(w) { male = w === "m"; },
-    thumb(id) { if (!male && CLIPS[id]) return '<img class="vt" loading="lazy" alt="" src="clips/' + id + '.jpg">'; const d = info(id); return d ? '<img class="vt" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + d.yt + '/mqdefault.jpg">' : ""; },
-    needsNet(id) { return male || !CLIPS[id]; },
-    credit(id) { if (!male && CLIPS[id]) return "Video dalla <b>scheda della tua coach</b>"; const d = info(id); return d ? "Video: <b>" + esc(d.by) + "</b> · “" + esc(d.t) + "” (YouTube)" : ""; },
-    muscles(id) { return (MUS[id] || []).map((t) => NAMES[t] || t); },
-    has: (id) => !!V[id] || !!CLIPS[id], ids: () => Object.keys(V), clipIds: () => Object.keys(CLIPS)
+    stopAll() { if (R3) R3.stopAll(); },
+    setWho(w) { male = w === "m"; if (R3) R3.setWho(w); },
+    thumb(id) { if (!male && CLIPS[id]) return '<img class="vt" loading="lazy" alt="" src="clips/' + id + '.jpg">'; if (R3 && R3.has(id)) return R3.thumb(id); const d = info(id); return d ? '<img class="vt" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + d.yt + '/mqdefault.jpg">' : ""; },
+    needsNet(id) { return !(!male && CLIPS[id]) && !(R3 && R3.has(id)); },
+    credit(id) { if (!male && CLIPS[id]) return "Video dalla <b>scheda della tua coach</b>"; if (R3 && R3.has(id)) return ""; const d = info(id); return d ? "Video: <b>" + esc(d.by) + "</b> · “" + esc(d.t) + "” (YouTube)" : ""; },
+    muscles(id) { if (male && R3 && R3.has(id)) return R3.muscles(id); return (MUS[id] || []).map((t) => NAMES[t] || t); },
+    has: (id) => !!V[id] || !!CLIPS[id] || !!(R3 && R3.has(id)), ids: () => Object.keys(V), clipIds: () => Object.keys(CLIPS)
   };
 })(window);
