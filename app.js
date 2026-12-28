@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "7.0";
+  const VERSION = "7.1";
   const PROFILES = {
     martina: { name: "Martina", g: "f", a: "#ff4d8d", b: "#ff8a5b" },
     lorenza: { name: "Lorenzo", g: "m", a: "#7c5cff", b: "#22b8ff" } /* id interno invariato per non perdere i dati */
@@ -174,9 +174,7 @@
     box.setAttribute("role", "img"); box.setAttribute("aria-label", "Animazione: " + EX[id].name);
     wrap.appendChild(box);
     const mus = Rig.muscles(id);
-    const q = encodeURIComponent(EX[id].name + " esecuzione corretta tutorial");
-    wrap.appendChild(h('<div class="mmeta">' + (mus.length ? '<div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div>" : "") +
-      '<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '">▶ Guarda un trainer reale su YouTube</a></div>'));
+    if (mus.length) wrap.appendChild(h('<div class="mmeta"><div class="mus"><b>Muscoli</b>' + mus.map((m) => "<i>" + esc(m) + "</i>").join("") + "</div></div>"));
     return wrap;
   }
   function thumbHTML(id, n) { return `<span class="thumb">${Rig.thumb(id)}<b class="n">${n}</b></span>`; }

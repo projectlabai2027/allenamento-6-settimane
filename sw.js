@@ -1,7 +1,7 @@
 // Service worker: cache-first per funzionare offline in palestra
-const CACHE = "wk6-v10";
+const CACHE = "wk6-v11";
 const FILES = ["./", "index.html", "style.css", "data.js", "config.js", "rig.js", "app.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   // "reload" = ignora la cache HTTP del browser, così si scaricano sempre i file aggiornati

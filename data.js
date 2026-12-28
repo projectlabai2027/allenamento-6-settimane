@@ -296,7 +296,7 @@ const GUIDE_COMMON = [
     "Il **recupero** è il tempo di pausa tra una serie e l'altra. Se ti serve un po' di più, usa il pulsante «+15s».",
     "Il **tempo** (es. 3-1-1) indica i secondi di discesa, pausa in basso e salita. Esempio: 3 secondi per scendere, 1 di pausa, 1 per risalire."] },
   { t: "Animazioni, muscoli e coach", p: [
-    "Ogni esercizio ha un'animazione che mostra il movimento passo per passo, con una didascalia che cambia a ogni fase e i muscoli che lavorano evidenziati in rosso. Non è un video di una persona vera: per vedere un trainer reale usa il pulsante «Guarda un trainer reale su YouTube».",
+    "Ogni esercizio ha un'animazione che mostra il movimento passo per passo, con una didascalia che cambia a ogni fase e i muscoli che lavorano evidenziati in rosso. È un'animazione disegnata, non un video di una persona vera.",
     "Nel riquadro di ogni esercizio principale trovi **«Fai la prossima serie con il coach»**: il coach conta le ripetizioni a voce, ti dà il ritmo giusto (rispettando il tempo del piano) e ti incoraggia a metà serie e nelle ultime ripetizioni. A fine serie segna la serie come fatta e fa partire il recupero.",
     "Dal menu ⚙ puoi attivare o spegnere la **voce motivazionale**. Su alcuni telefoni la voce parte solo dopo che hai toccato lo schermo almeno una volta."] },
   { t: "Quanto peso usare", p: [
