@@ -54,6 +54,7 @@ button{font:inherit;color:inherit}
 .anim{position:relative;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:3/4;max-height:62vh;margin:0 auto;display:grid}
 .anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1;transition:opacity .25s}
 .anim img.off{opacity:0}
+.anim video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
 .anim.svg{background:var(--soft);aspect-ratio:4/5}
 .alz{width:100%;height:100%}
 .alz .arm.l{animation:lraise 2.4s ease-in-out infinite}

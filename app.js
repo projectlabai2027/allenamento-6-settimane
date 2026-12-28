@@ -41,6 +41,16 @@
     const e = EX[id];
     const box = h(`<div class="anim"></div>`);
     if (e.svg === "alzate") { box.innerHTML = alzateSVG(); box.classList.add("svg"); return box; }
+    if (e.frames) {
+      const v = document.createElement("video");
+      v.src = "vid/" + id + ".mp4"; v.poster = "img/" + id + "_1.jpg";
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-label", e.name);
+      v.addEventListener("canplay", () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+      v.addEventListener("click", () => { v.paused ? v.play() : v.pause(); });
+      box.appendChild(v);
+      return box;
+    }
     const imgs = [];
     for (let i = 1; i <= e.frames; i++) {
       const im = new Image(); im.src = "img/" + id + "_" + i + ".jpg"; im.alt = e.name; im.decoding = "async";
